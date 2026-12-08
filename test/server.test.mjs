@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createState,enqueue,createServer} from '../server.mjs';
+test('simulation never reports device delivery',()=>{const s=createState();const c=enqueue(s,'demo-iphone','DeviceInformation');assert.match(c.status,/not sent/);assert.equal(s.commands.length,1);});
+test('unknown device and destructive commands rejected',()=>{const s=createState();assert.throws(()=>enqueue(s,'unknown','DeviceInformation'));assert.throws(()=>enqueue(s,'demo-iphone','EraseDevice'));});
+test('HTTP same-origin gate and queue',async()=>{const server=createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));try{const base='http://127.0.0.1:'+server.address().port;const body=JSON.stringify({deviceId:'demo-iphone',type:'DeviceInformation'});const denied=await fetch(base+'/api/commands',{method:'POST',headers:{'Content-Type':'application/json'},body});assert.equal(denied.status,403);const ok=await fetch(base+'/api/commands',{method:'POST',headers:{'Content-Type':'application/json',Origin:base},body});assert.equal(ok.status,201);assert.equal((await (await fetch(base+'/api/state')).json()).commands.length,1);}finally{await new Promise(resolve=>server.close(resolve));}});
