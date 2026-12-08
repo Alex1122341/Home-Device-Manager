@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+certs/
+*.pem
+*.p12
+*.key
+*.mobileconfig
+*.csr
+*.cer
