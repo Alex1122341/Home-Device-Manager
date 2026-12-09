@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sanitizeDetails,readPairedIPhone} from '../paired-device.mjs';
+import {createServer} from '../server.mjs';
+test('paired device details allowlist drops identifiers and validates types',()=>{assert.deepEqual(sanitizeDetails({status:'paired',model:'iPhone14,5',osVersion:'18.0',build:'22A000',battery:50,serial:'private'}),{status:'paired',model:'iPhone14,5',osVersion:'18.0',build:'22A000',battery:50});assert.deepEqual(sanitizeDetails({status:'paired',model:'private',battery:120}),{status:'paired',model:null,osVersion:null,build:null,battery:null});});
+test('untrusted and multiple devices fail closed',()=>{assert.deepEqual(sanitizeDetails({status:'not-paired',serial:'private'}),{status:'not-paired'});assert.deepEqual(sanitizeDetails({status:'single-usb-device-required'}),{status:'single-usb-device-required'});});
+test('missing USB bridge gracefully reports unavailable',async()=>{assert.deepEqual(await readPairedIPhone({platform:'win32',execute:async()=>{throw Error('missing')}}),{status:'unavailable'});});
+test('paired read endpoint remains separate from MDM',async()=>{const server=createServer(undefined,{scanPaired:async()=>({status:'paired',model:'iPhone14,5',osVersion:'18.0',build:null,battery:null}),scanUsb:async()=>({status:'detected',appleDevices:'installed',trust:'unknown'})});await new Promise(r=>server.listen(0,'127.0.0.1',r));try{const base='http://127.0.0.1:'+server.address().port;assert.equal((await (await fetch(base+'/api/usb-details')).json()).status,'paired');assert.equal((await (await fetch(base+'/api/connection')).json()).mdm.status,'not-enrolled');}finally{await new Promise(r=>server.close(r));}});
