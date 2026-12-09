@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sanitizeWifi,readWifiIPhone} from '../wifi-device.mjs';
+import {createServer} from '../server.mjs';
+test('Wi-Fi read requires explicit network transport',()=>{assert.deepEqual(sanitizeWifi({status:'paired',transport:'usb'}),{status:'unavailable'});assert.deepEqual(sanitizeWifi({status:'paired',transport:'wifi',model:'iPhone14,5',battery:55,serial:'private'}),{status:'paired',model:'iPhone14,5',osVersion:null,build:null,battery:55,transport:'wifi'});});
+test('missing owner and absent network are distinct',()=>{for(const status of ['not-registered','wifi-owner-not-visible','not-paired'])assert.deepEqual(sanitizeWifi({status,serial:'private'}),{status});});
+test('Wi-Fi bridge calls only read script, never owner registration',async()=>{const r=await readWifiIPhone({platform:'win32',execute:async(_,args)=>{assert.equal(args.length,1);assert.match(args[0],/read-wifi-iphone\.py$/);return {stdout:'{"status":"wifi-owner-not-visible"}'};}});assert.equal(r.status,'wifi-owner-not-visible');});
+test('Wi-Fi API cannot imply MDM enrollment',async()=>{const server=createServer(undefined,{scanWifi:async()=>({status:'paired',transport:'wifi'}),scanUsb:async()=>({status:'absent'})});await new Promise(r=>server.listen(0,'127.0.0.1',r));try{const base='http://127.0.0.1:'+server.address().port;assert.equal((await(await fetch(base+'/api/wifi-details')).json()).transport,'wifi');assert.equal((await(await fetch(base+'/api/connection')).json()).mdm.status,'not-enrolled');}finally{await new Promise(r=>server.close(r));}});
