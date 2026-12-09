@@ -70,14 +70,7 @@ struct ContentView: View {
                     }
                 }
 
-                Section("Management connection") {
-                    Label("Local only", systemImage: "iphone")
-                    LabeledContent("HDM server", value: "Not paired")
-                    LabeledContent("Remote tasks", value: "Not connected")
-                    Text("A future authenticated pairing flow will let you review requests from your HDM server. This version does not contact a server.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                CompanionPairingSection()
 
                 Section("Remote support") {
                     Text("For screen assistance, use Apple's consent-based FaceTime remote control on supported devices. You decide when to allow or stop a session.")
@@ -85,7 +78,7 @@ struct ContentView: View {
                 }
 
                 Section("Privacy and permissions") {
-                    Text("This version reads only the device type, system version and battery level. A report leaves the app only through the share sheet you choose to use.")
+                    Text("You decide when to pair, check the connection, or share a device report. Pairing does not send your battery level, system version, or a hardware identifier.")
                     Text("No background monitoring, location, photos, contacts, device identifiers, app installation or system-wide input control.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
