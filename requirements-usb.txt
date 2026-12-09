@@ -1,0 +1,2 @@
+# Optional local USB bridge; install in ignored data/usb-venv.
+pymobiledevice3==11.72.1
