@@ -1,12 +1,13 @@
 {
   "name": "home-device-manager",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test \"test/*.test.mjs\"",
-    "mdm:probe": "node mdm-probe.mjs"
+    "mdm:probe": "node mdm-probe.mjs",
+    "wifi:register": "node wifi-device.mjs --register-owner"
   },
   "engines": {
     "node": ">=22"
