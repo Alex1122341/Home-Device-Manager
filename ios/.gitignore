@@ -1,0 +1,14 @@
+HDMCompanion.xcodeproj/
+build/
+DerivedData/
+*.ipa
+*.xcarchive/
+*.mobileprovision
+*.provisionprofile
+*.p8
+*.p12
+*.cer
+*.key
+*.pem
+*.xcuserstate
+xcuserdata/

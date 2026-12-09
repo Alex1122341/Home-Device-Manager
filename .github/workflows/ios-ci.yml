@@ -1,0 +1,43 @@
+name: iOS Companion Build
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-ci.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unsigned-ios-build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Compile unsigned device build
+        working-directory: ios
+        run: |
+          xcodebuild -project HDMCompanion.xcodeproj -scheme HDMCompanion -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Package unsigned IPA (not installable)
+        working-directory: ios
+        run: |
+          mkdir -p build/unsigned-package/Payload
+          cp -R build/Build/Products/Release-iphoneos/HDMCompanion.app build/unsigned-package/Payload/
+          cd build/unsigned-package
+          ditto -c -k --keepParent Payload HDMCompanion-unsigned.ipa
+          test -s HDMCompanion-unsigned.ipa
+      - name: Upload unsigned build
+        uses: actions/upload-artifact@v4
+        with:
+          name: HDMCompanion-unsigned
+          path: ios/build/unsigned-package/HDMCompanion-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
