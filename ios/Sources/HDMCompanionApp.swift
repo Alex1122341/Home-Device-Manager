@@ -40,7 +40,7 @@ struct DeviceSnapshot {
         Device type: \(deviceType)
         OS: \(systemName) \(systemVersion)
         Battery: \(batteryText)
-        Connection: local only; no MDM enrollment verified.
+        Source: the device’s local status.
         """
     }
 }

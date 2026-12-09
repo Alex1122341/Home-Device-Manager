@@ -132,7 +132,10 @@ export function createCompanionServer(store) {
         const {code, status, error} = await readCode(request);
         if (status) return json(status, {error});
         const pairing = store.redeem(code);
-        return pairing ? json(201, pairing) : json(401, {error: 'Invalid or expired pairing code'});
+        return pairing ? json(201, pairing) : json(401, {
+          reason: 'invalid_code',
+          error: 'Invalid or expired pairing code',
+        });
       }
 
       if (request.method !== 'GET' && request.method !== 'DELETE') {
@@ -142,11 +145,12 @@ export function createCompanionServer(store) {
       const token = request.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/i)?.[1] ?? '';
       if (request.method === 'GET') {
         const pairing = store.authenticate(token);
-        return pairing ? json(200, pairing) : json(401, {error: 'Pairing authorization required'});
+        if (pairing) return json(200, pairing);
+      } else if (store.revokeToken(token)) {
+        request.resume();
+        return response.writeHead(204, {'Cache-Control': 'no-store'}).end();
       }
-      if (!store.revokeToken(token)) return json(401, {error: 'Pairing authorization required'});
-      request.resume();
-      response.writeHead(204, {'Cache-Control': 'no-store'}).end();
+      return json(401, {reason: 'invalid_pairing', error: 'Pairing authorization required'});
     } catch {
       if (!response.destroyed) json(503, {error: 'Pairing service unavailable'});
     }

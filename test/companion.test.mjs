@@ -39,7 +39,9 @@ test('one code creates one authenticated pairing and can be revoked by the phone
   assert.match(token, /^[\w-]{43}$/);
   assert.deepEqual(await (await authenticated(base, token)).json(), pairing);
   assert.equal((await authenticated(base, token, 'DELETE')).status, 204);
-  assert.equal((await authenticated(base, token)).status, 401);
+  const revoked = await authenticated(base, token);
+  assert.equal(revoked.status, 401);
+  assert.equal((await revoked.json()).reason, 'invalid_pairing');
 });
 
 test('rejects expired, malformed, and unauthenticated requests and excludes admin routes', async t => {
@@ -49,7 +51,9 @@ test('rejects expired, malformed, and unauthenticated requests and excludes admi
   const base = await withServer(t, store);
   const {code, expiresAt} = store.issue('Test iPhone');
   now = Date.parse(expiresAt);
-  assert.equal((await pair(base, code)).status, 401);
+  const expired = await pair(base, code);
+  assert.equal(expired.status, 401);
+  assert.equal((await expired.json()).reason, 'invalid_code');
   assert.equal((await pair(base, 'invalid')).status, 401);
   assert.equal((await fetch(`${base}/v1/pairing`)).status, 401);
   assert.equal((await fetch(`${base}/v1/pairing`, {
@@ -59,6 +63,21 @@ test('rejects expired, malformed, and unauthenticated requests and excludes admi
     assert.equal((await fetch(base + path)).status, 404);
   }
   assert.deepEqual(store.list(), []);
+});
+
+test('invalid and oversized JSON are rejected without consuming a code', async t => {
+  const store = openPairingStore(':memory:');
+  t.after(() => store.close());
+  const base = await withServer(t, store);
+  const {code} = store.issue('Test iPhone');
+  const request = body => fetch(`${base}/v1/pairing`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body,
+  });
+  assert.equal((await request('{"code":')).status, 400);
+  assert.equal((await request(JSON.stringify({code, padding: 'a'.repeat(4096)}))).status, 413);
+  assert.equal((await pair(base, code)).status, 201);
 });
 
 test('operator can revoke a device through a separate database connection', async t => {

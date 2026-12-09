@@ -32,7 +32,7 @@ In a separate terminal, create a pairing code with the label you want to see on 
 node companion.mjs code "My iPhone"
 ```
 
-In the app, open **HDM server**, enter the HTTPS origin and the code, and tap **Pair with HDM**. The code expires after 15 minutes or one use. Tap **Check connection** to verify that the server still recognizes the device. **Disconnect** revokes the phone's credential. To inspect or revoke a pairing from the server, run:
+In the app, open **HDM server**, enter the HTTPS origin and the code, and tap **Pair with HDM**. The code expires after 15 minutes or one use. Tap **Check connection** to verify that the server still recognizes the device. **Disconnect** revokes the phone's credential. If the endpoint is offline, **Forget on this iPhone** clears the phone's saved pairing. Use the server to revoke that credential. To inspect or revoke a pairing from the server, run:
 
 ```sh
 node companion.mjs list

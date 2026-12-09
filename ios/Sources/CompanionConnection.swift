@@ -28,7 +28,8 @@ private struct SavedPairing: Codable {
 private enum PairingError: LocalizedError {
     case invalidAddress
     case invalidCode
-    case unauthorized
+    case rejectedCode
+    case revokedPairing
     case invalidResponse
     case keychain(OSStatus)
 
@@ -36,7 +37,8 @@ private enum PairingError: LocalizedError {
         switch self {
         case .invalidAddress: return "Enter the HTTPS address of your HDM server."
         case .invalidCode: return "Enter the 20-character pairing code from your HDM server."
-        case .unauthorized: return "The pairing code or device credential is no longer valid."
+        case .rejectedCode: return "The pairing code has expired or was already used. Get a new code from your HDM server."
+        case .revokedPairing: return "The server revoked this pairing. Enter a new code to pair again."
         case .invalidResponse: return "The HDM server did not respond as expected."
         case .keychain: return "The iPhone could not access the saved pairing in Keychain."
         }
@@ -56,6 +58,10 @@ private final class RejectRedirects: NSObject, URLSessionTaskDelegate {
 }
 
 private enum CompanionAPI {
+    private struct Rejection: Decodable {
+        let reason: String
+    }
+
     static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpShouldSetCookies = false
@@ -118,7 +124,10 @@ private enum CompanionAPI {
     private static func send(_ request: URLRequest, expect: Int) async throws -> Data {
         let (data, response) = try await session.data(for: request)
         guard let response = response as? HTTPURLResponse else { throw PairingError.invalidResponse }
-        if response.statusCode == 401 { throw PairingError.unauthorized }
+        if response.statusCode == 401, let rejection = try? JSONDecoder().decode(Rejection.self, from: data) {
+            if rejection.reason == "invalid_code", expect == 201 { throw PairingError.rejectedCode }
+            if rejection.reason == "invalid_pairing", expect != 201 { throw PairingError.revokedPairing }
+        }
         guard response.statusCode == expect else { throw PairingError.invalidResponse }
         return data
     }
@@ -173,7 +182,9 @@ struct CompanionPairingSection: View {
 
     var body: some View {
         Section("HDM server") {
-            if let pairing {
+            if !loaded {
+                Button("Load saved pairing", action: loadPairing)
+            } else if let pairing {
                 LabeledContent("Device", value: pairing.record.label)
                 LabeledContent("Server", value: pairing.origin.host ?? "")
                 LabeledContent("Connection", value: verified ? "Verified" : "Paired")
@@ -181,6 +192,14 @@ struct CompanionPairingSection: View {
                 Button("Disconnect", role: .destructive) { confirmDisconnect = true }
                     .confirmationDialog("Revoke this device’s pairing?", isPresented: $confirmDisconnect) {
                         Button("Disconnect", role: .destructive) { run { try await disconnect(pairing) } }
+                        Button("Forget on this iPhone", role: .destructive) {
+                            run {
+                                try forget()
+                                feedback = "Pairing removed from this iPhone. Revoke its credential on the HDM server."
+                            }
+                        }
+                    } message: {
+                        Text("If the server is offline, you can forget the pairing here and revoke its credential on the server separately.")
                     }
             } else {
                 TextField("Server HTTPS address", text: $address)
@@ -204,15 +223,17 @@ struct CompanionPairingSection: View {
             }
         }
         .disabled(busy)
-        .onAppear {
-            guard !loaded else { return }
+        .onAppear { if !loaded { loadPairing() } }
+    }
+
+    private func loadPairing() {
+        do {
+            pairing = try PairingKeychain.read()
+            address = pairing?.origin.absoluteString ?? ""
             loaded = true
-            do {
-                pairing = try PairingKeychain.read()
-                address = pairing?.origin.absoluteString ?? ""
-            } catch {
-                feedback = error.localizedDescription
-            }
+            feedback = nil
+        } catch {
+            feedback = error.localizedDescription
         }
     }
 
@@ -235,16 +256,16 @@ struct CompanionPairingSection: View {
         do {
             try await CompanionAPI.verify(pairing)
             verified = true
-        } catch PairingError.unauthorized {
+        } catch PairingError.revokedPairing {
             try forget()
-            feedback = "The server revoked this pairing. Enter a new code to pair again."
+            feedback = PairingError.revokedPairing.errorDescription
         }
     }
 
     private func disconnect(_ pairing: SavedPairing) async throws {
         do {
             try await CompanionAPI.revoke(pairing)
-        } catch PairingError.unauthorized {
+        } catch PairingError.revokedPairing {
             // The server has already removed the credential.
         }
         try forget()
@@ -252,9 +273,9 @@ struct CompanionPairingSection: View {
     }
 
     private func forget() throws {
+        try PairingKeychain.clear()
         pairing = nil
         verified = false
-        try PairingKeychain.clear()
     }
 
     private func run(_ action: @escaping @MainActor () async throws -> Void) {
