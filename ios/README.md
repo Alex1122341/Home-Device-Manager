@@ -2,6 +2,12 @@
 
 HDM Companion is a SwiftUI app for viewing device status and pairing with an HDM server. The user initiates pairing, connection checks, and manual report sharing.
 
+## FaceTime family assistance
+
+Open **FaceTime 家庭协助**. Pick a family member's number or email using the iOS contact picker, or enter the FaceTime address manually. **拨打 FaceTime 视频** starts a regular FaceTime video call. The contact selection is used for the call on the device.
+
+Both people need iOS or iPadOS 18 or later for remote control. The person receiving help shares their screen, approves the request in FaceTime, and can stop at any time. The support page contains steps for switching Dual SIM lines, downloading apps, and helping someone sign in or check iCloud Notes sync. Pause screen sharing while the account holder enters a password or verification code.
+
 ## Build
 
 On macOS with Xcode and XcodeGen:

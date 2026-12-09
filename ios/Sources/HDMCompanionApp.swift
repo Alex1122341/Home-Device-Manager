@@ -52,6 +52,14 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    NavigationLink {
+                        FaceTimeHelpView()
+                    } label: {
+                        Label("FaceTime 家庭协助", systemImage: "video")
+                    }
+                }
+
                 Section("Device status") {
                     if let snapshot {
                         LabeledContent("Device type", value: snapshot.deviceType)
@@ -72,14 +80,9 @@ struct ContentView: View {
 
                 CompanionPairingSection()
 
-                Section("Remote support") {
-                    Text("For screen assistance, use Apple's consent-based FaceTime remote control on supported devices. You decide when to allow or stop a session.")
-                    Link("Apple remote support instructions", destination: URL(string: "https://support.apple.com/guide/iphone/request-give-remote-control-a-facetime-call-iph5d70f34a3/ios")!)
-                }
-
                 Section("Privacy and permissions") {
                     Text("You decide when to pair, check the connection, or share a device report. Pairing does not send your battery level, system version, or a hardware identifier.")
-                    Text("No background monitoring, location, photos, contacts, device identifiers, app installation or system-wide input control.")
+                    Text("The contact picker shares only the phone number or email you select for FaceTime. HDM keeps that selection on this screen and does not send it to the server.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
