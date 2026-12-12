@@ -1,22 +1,16 @@
-# Home Device Manager (HDM)
+# HDM · Home Device Manager
 
-A local-first personal Apple device management project. The first milestone is a safe, synthetic-device demo; the next is enrollment of a personally owned iPhone through Apple's supported MDM mechanisms.
+HDM aims to manage household equipment across brands from one local dashboard. OneControl is the gateway inside HDM. Device discovery, setup, control and maintenance come first. Remote family assistance is optional.
 
-No actual Apple device is managed by this initial commit. No personal information, device identifiers, credentials, or certificates belong in this public repository.
+**Two tracks.** The existing HDM 0.4.0 package runs the Apple inventory demo. OneControl 0.0.1 is a separate foundation milestone. It tests device contracts and adaptation without hardware. It does not install live drivers or call an AI provider.
 
-## Development principles
+## Start here
+- [Product roadmap](docs/roadmap.md) and [foundation acceptance](docs/ACCEPTANCE.md)
+- [Architecture, driver interface and threat model](docs/architecture.md)
+- Apple inventory via [USB detection](docs/iphone-connection.md), [trusted USB](docs/paired-usb.md) or [registered Wi-Fi](docs/wifi-connection.md)
 
-- Explicit, revocable device-owner consent.
-- Local-only development; no public admin endpoint.
-- Official Apple MDM enrollment and APNs; no bypassing enrollment, signing, or user consent.
-- Separate command request, delivery, and device-reported result.
-- No remote erase, hidden monitoring, or unattended screen control in the initial scope.
-- Real device integration is gated on Apple MDM certificate eligibility, valid TLS, authentication, and tested unenrollment.
+Use Node 24.24.0. From a clean checkout run `npm ci --ignore-scripts`, then `npm test`. Run just the foundation with `npm run test:contracts`. Dependency installation requires npm access or a primed cache. Tests use synthetic records without network access or credentials.
 
-Official references:
-- [Apple MDM overview](https://support.apple.com/guide/deployment/intro-to-device-management-depc0aadd3fe/web)
-- [MDM Vendor CSR certificate](https://developer.apple.com/help/account/certificates/mdm-vendor-csr-signing-certificate)
-- [FaceTime remote control](https://support.apple.com/guide/iphone/request-give-remote-control-a-facetime-call-iph5d70f34a3/ios)
+For the existing demo run `npm start` and open http://127.0.0.1:8080. Its in-memory Apple command queue simulates dispatch. Never commit credentials, device identifiers or household telemetry.
 
-## v0.2 candidate
-On Windows, the dashboard reports physical iPhone detection without collecting serial numbers, UDIDs, phone names, or personal content. It does not claim pairing or enrollment. See [connection setup](docs/iphone-connection.md) for the separately gated NanoMDM read-only probe.
+Local core, basic drivers, local API/MCP and automation are intended to stay free without device caps, mandatory cloud accounts or proprietary hardware. Optional hosted services, hardware and external models may cost extra.

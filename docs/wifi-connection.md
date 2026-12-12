@@ -1,4 +1,6 @@
 # Local Wi-Fi connection
+> HDM Apple inventory track. This guide covers a specific connection path. The [OneControl roadmap](roadmap.md) tracks cross-brand control separately. Device visibility alone does not grant control.
+
 
 This feature reads only the previously trusted and explicitly registered owner iPhone. It is independent of Internet MDM and never falls back to USB.
 

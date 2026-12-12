@@ -1,4 +1,6 @@
 # Paired iPhone inventory
+> HDM Apple inventory track. This guide covers a specific connection path. The [OneControl roadmap](roadmap.md) tracks cross-brand control separately. Device visibility alone does not grant control.
+
 
 On Windows, install Apple Devices from Microsoft Store. Connect only the intended iPhone over USB, unlock it and approve Trust This Computer if prompted. Install Python 3.12 and uv, then from the HDM repository run:
 

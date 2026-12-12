@@ -1,16 +1,22 @@
-# MVP roadmap
+# OneControl product roadmap
 
-## Phase 0 — local synthetic demo
-Run with Node.js 22+: `npm test`, then `npm start`; open http://127.0.0.1:8080. No dependencies or device credentials. The queue is in memory and does not dispatch commands.
+A household registers devices once, assigns rooms and owners, sees the latest observation and local/cloud dependency, and gets controls derived from verified capabilities. Later add purchase, warranty, update and repair history. A replacement device may reuse a rule only after checking its capabilities.
 
-## Phase 1 — owner iPhone enrollment
-Verify eligibility for Apple MDM push certificates and supported enrollment. Evaluate NanoMDM, TLS, APNs, certificate lifecycle and revocation. Add authentication, durable storage, authorization, and an audit trail before exposing any endpoint. Use a test device and validate removal of its management profile.
+| Target | Evidence required |
+| --- | --- |
+| 0.0.1 Foundation | [Contracts, SDK and offline unknown-model adaptation](ACCEPTANCE.md) |
+| 0.0.2 Simulator | Model timeouts, loss, rollback, onboarding, stale readings and restart. Replay generated mappings against simulated devices. |
+| 0.0.3 Core | Local identity, SQLite, revocable per-action grants, audit, isolated adapter workers and immutable versions |
+| 0.0.4 Discovery | Match authorized discovery records and guide simulated commissioning. Add local model research and opt-in cloud research against public sources. |
+| 0.0.5 Drivers | Verify two real categories and one new network join. For a previously unseen model, find a licensed driver or generate a mapping from public documentation, test, install, verify readback and reuse after restart. |
+| 0.0.6 Dashboard | Rooms, device passport, controls, connection guidance, last seen, maintenance and driver rollback |
+| 0.0.7 Agents | Local MCP, separate Codex and Claude grants, verified actions and revocation |
+| 0.0.8 Bridge | Test a paired ESP32 and real peripheral |
+| 0.0.9 Integration | Recovery, security and cross-platform regression |
+| 0.1.0 Prototype | Reproducible private installation, compatibility matrix and evidence |
 
-## Phase 2 — actual device information and command acknowledgements
-Start with DeviceInformation. Verify APNs wake-up, device check-in and command response separately. Never label queued requests as successful.
+## Adaptive driver strategy
+Try installed drivers, then trusted registry packages, then standard protocol mappings. For unfamiliar models, research public specifications and licensed implementations. Prefer data mappings. Treat generated code as untrusted until isolated tests, review and signing. Report missing interfaces or hardware. Never infer authorization from a model match. Keep a rollback version. Cloud research receives only approved model metadata.
 
-## Phase 3 — updates and application management
-Check supervision, app licensing and supported update management mechanisms. No remote erase or arbitrary IPA installation. Require explicit confirmation for update and application changes.
-
-## Phase 4 — family and deployment
-Obtain informed consent for each device. Separate household roles, keep data private, support revocation, and migrate to a dedicated server only after security testing. Screen assistance is via Apple-supported consent-based workflows, not unattended control.
+## Apple track
+Keep the existing synthetic queue and trusted inventory readers separate. Evaluate [MDM eligibility](iphone-connection.md) independently. Verify enrollment, removal, push, check-in and results before managed updates or app deployment. Family screen assistance uses consent-based FaceTime.

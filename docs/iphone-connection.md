@@ -1,4 +1,6 @@
 # Owner iPhone connection — v0.2
+> HDM Apple inventory track. This guide covers a specific connection path. The [OneControl roadmap](roadmap.md) tracks cross-brand control separately. Device visibility alone does not grant control.
+
 
 ## Physical connection
 On Windows the dashboard scans for the Apple iPhone portable device using a fixed PowerShell query. It exposes only detected/absent/unavailable, Apple Devices package availability, and unknown trust status. It never reads identifiers, photos, files, backups, messages or pairing records. Apple Devices is the official Windows utility for USB/Wi-Fi sync and software updates; owner must approve Trust This Computer on the phone if prompted. USB detection is not proof of pairing or enrollment.
