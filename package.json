@@ -7,9 +7,13 @@
     "start": "node server.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "mdm:probe": "node mdm-probe.mjs",
-    "wifi:register": "node wifi-device.mjs --register-owner"
+    "wifi:register": "node wifi-device.mjs --register-owner",
+    "test:contracts": "node --test test/contracts.test.mjs"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
   }
 }

@@ -1,0 +1,660 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Capability": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "name": {
+              "const": "power"
+            },
+            "access": {
+              "const": "read-write"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "version",
+            "name",
+            "access",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "name": {
+              "const": "volume"
+            },
+            "access": {
+              "const": "read-write"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "version",
+            "name",
+            "access",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "name": {
+              "const": "brightness"
+            },
+            "access": {
+              "const": "read-write"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "version",
+            "name",
+            "access",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "name": {
+              "const": "uptime"
+            },
+            "access": {
+              "const": "read"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "version",
+            "name",
+            "access",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Device": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "deviceId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        },
+        "category": {
+          "enum": [
+            "tv",
+            "light",
+            "computer"
+          ]
+        },
+        "driverId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Capability"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "version",
+        "deviceId",
+        "category",
+        "driverId",
+        "capabilities"
+      ],
+      "additionalProperties": false
+    },
+    "Command": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "commandId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "deviceId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "action": {
+              "const": "get"
+            },
+            "capability": {
+              "enum": [
+                "power",
+                "volume",
+                "brightness",
+                "uptime"
+              ]
+            }
+          },
+          "required": [
+            "version",
+            "commandId",
+            "deviceId",
+            "action",
+            "capability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "commandId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "deviceId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "action": {
+              "const": "set"
+            },
+            "capability": {
+              "const": "power"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "version",
+            "commandId",
+            "deviceId",
+            "action",
+            "capability",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "commandId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "deviceId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "action": {
+              "const": "set"
+            },
+            "capability": {
+              "const": "volume"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "version",
+            "commandId",
+            "deviceId",
+            "action",
+            "capability",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "commandId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "deviceId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "action": {
+              "const": "set"
+            },
+            "capability": {
+              "const": "brightness"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "version",
+            "commandId",
+            "deviceId",
+            "action",
+            "capability",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "commandId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "deviceId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "status": {
+              "const": "verified"
+            },
+            "observed": {
+              "$ref": "#/definitions/Capability"
+            }
+          },
+          "required": [
+            "version",
+            "commandId",
+            "deviceId",
+            "status",
+            "observed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "commandId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "deviceId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "status": {
+              "const": "failed"
+            },
+            "error": {
+              "enum": [
+                "unsupported",
+                "denied",
+                "timeout",
+                "mismatch",
+                "unavailable"
+              ]
+            }
+          },
+          "required": [
+            "version",
+            "commandId",
+            "deviceId",
+            "status",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "DiscoveryCandidate": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "candidateId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        },
+        "transport": {
+          "enum": [
+            "mdns",
+            "ble",
+            "manual"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        }
+      },
+      "required": [
+        "version",
+        "candidateId",
+        "transport",
+        "model"
+      ],
+      "additionalProperties": false
+    },
+    "ConnectSession": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "sessionId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        },
+        "candidateId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "joined",
+            "paired",
+            "failed"
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "sessionId",
+        "candidateId",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "Authorization": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "grantId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        },
+        "principal": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        },
+        "deviceId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        },
+        "capability": {
+          "enum": [
+            "power",
+            "volume",
+            "brightness",
+            "uptime"
+          ]
+        },
+        "action": {
+          "enum": [
+            "get",
+            "set"
+          ]
+        },
+        "state": {
+          "enum": [
+            "active",
+            "revoked"
+          ]
+        }
+      },
+      "required": [
+        "version",
+        "grantId",
+        "principal",
+        "deviceId",
+        "capability",
+        "action",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "DriverManifest": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "driverId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        },
+        "category": {
+          "enum": [
+            "tv",
+            "light",
+            "computer"
+          ]
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "supports": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "power",
+              "volume",
+              "brightness",
+              "uptime"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "version",
+        "driverId",
+        "revision",
+        "category",
+        "models",
+        "supports"
+      ],
+      "additionalProperties": false
+    },
+    "HardwareNode": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "nodeId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        },
+        "transports": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ble",
+              "ir",
+              "thread"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "firmware": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+        }
+      },
+      "required": [
+        "version",
+        "nodeId",
+        "transports",
+        "firmware"
+      ],
+      "additionalProperties": false
+    },
+    "Envelope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "nodeId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "messageId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "direction": {
+              "const": "host-to-mcu"
+            },
+            "payload": {
+              "$ref": "#/definitions/Command"
+            }
+          },
+          "required": [
+            "version",
+            "nodeId",
+            "messageId",
+            "direction",
+            "payload"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "nodeId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "messageId": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$"
+            },
+            "direction": {
+              "const": "mcu-to-host"
+            },
+            "payload": {
+              "$ref": "#/definitions/Result"
+            }
+          },
+          "required": [
+            "version",
+            "nodeId",
+            "messageId",
+            "direction",
+            "payload"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/definitions/Capability"
+    },
+    {
+      "$ref": "#/definitions/Device"
+    },
+    {
+      "$ref": "#/definitions/Command"
+    },
+    {
+      "$ref": "#/definitions/Result"
+    },
+    {
+      "$ref": "#/definitions/DiscoveryCandidate"
+    },
+    {
+      "$ref": "#/definitions/ConnectSession"
+    },
+    {
+      "$ref": "#/definitions/Authorization"
+    },
+    {
+      "$ref": "#/definitions/DriverManifest"
+    },
+    {
+      "$ref": "#/definitions/HardwareNode"
+    },
+    {
+      "$ref": "#/definitions/Envelope"
+    }
+  ]
+}

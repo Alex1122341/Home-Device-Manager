@@ -1,0 +1,22 @@
+{
+  "DiscoveryCandidate": {
+    "version": 1,
+    "candidateId": "c1",
+    "model": "demo",
+    "transport": "ble"
+  },
+  "ConnectSession": {
+    "version": 1,
+    "candidateId": "c1",
+    "sessionId": "s1",
+    "state": "paired"
+  },
+  "HardwareNode": {
+    "version": 1,
+    "nodeId": "bridge",
+    "transports": [
+      "ble"
+    ],
+    "firmware": "1.0.0"
+  }
+}

@@ -1,0 +1,186 @@
+[
+  {
+    "Device": {
+      "version": 1,
+      "driverId": "demo-tv",
+      "category": "tv",
+      "deviceId": "tv-1",
+      "capabilities": [
+        {
+          "version": 1,
+          "name": "volume",
+          "access": "read-write",
+          "value": 20
+        },
+        {
+          "version": 1,
+          "name": "power",
+          "access": "read-write",
+          "value": true
+        }
+      ]
+    },
+    "DriverManifest": {
+      "version": 1,
+      "driverId": "demo-tv",
+      "category": "tv",
+      "revision": "1.0.0",
+      "models": [
+        "demo"
+      ],
+      "supports": [
+        "volume",
+        "power"
+      ]
+    },
+    "Command": {
+      "version": 1,
+      "deviceId": "tv-1",
+      "commandId": "cmd-tv",
+      "capability": "volume",
+      "action": "set",
+      "value": 40
+    },
+    "Result": {
+      "version": 1,
+      "deviceId": "tv-1",
+      "commandId": "cmd-tv",
+      "status": "verified",
+      "observed": {
+        "version": 1,
+        "name": "volume",
+        "access": "read-write",
+        "value": 40
+      }
+    },
+    "Authorization": {
+      "version": 1,
+      "grantId": "g1",
+      "principal": "owner",
+      "deviceId": "tv-1",
+      "capability": "volume",
+      "action": "set",
+      "state": "active"
+    }
+  },
+  {
+    "Device": {
+      "version": 1,
+      "driverId": "demo-light",
+      "category": "light",
+      "deviceId": "light-1",
+      "capabilities": [
+        {
+          "version": 1,
+          "name": "brightness",
+          "access": "read-write",
+          "value": 30
+        },
+        {
+          "version": 1,
+          "name": "power",
+          "access": "read-write",
+          "value": true
+        }
+      ]
+    },
+    "DriverManifest": {
+      "version": 1,
+      "driverId": "demo-light",
+      "category": "light",
+      "revision": "1.0.0",
+      "models": [
+        "demo"
+      ],
+      "supports": [
+        "brightness",
+        "power"
+      ]
+    },
+    "Command": {
+      "version": 1,
+      "deviceId": "light-1",
+      "commandId": "cmd-light",
+      "capability": "brightness",
+      "action": "set",
+      "value": 80
+    },
+    "Result": {
+      "version": 1,
+      "deviceId": "light-1",
+      "commandId": "cmd-light",
+      "status": "verified",
+      "observed": {
+        "version": 1,
+        "name": "brightness",
+        "access": "read-write",
+        "value": 80
+      }
+    },
+    "Authorization": {
+      "version": 1,
+      "grantId": "g1",
+      "principal": "owner",
+      "deviceId": "light-1",
+      "capability": "brightness",
+      "action": "set",
+      "state": "active"
+    }
+  },
+  {
+    "Device": {
+      "version": 1,
+      "driverId": "demo-computer",
+      "category": "computer",
+      "deviceId": "computer-1",
+      "capabilities": [
+        {
+          "version": 1,
+          "name": "uptime",
+          "access": "read",
+          "value": 111
+        }
+      ]
+    },
+    "DriverManifest": {
+      "version": 1,
+      "driverId": "demo-computer",
+      "category": "computer",
+      "revision": "1.0.0",
+      "models": [
+        "demo"
+      ],
+      "supports": [
+        "uptime"
+      ]
+    },
+    "Command": {
+      "version": 1,
+      "deviceId": "computer-1",
+      "commandId": "cmd-computer",
+      "capability": "uptime",
+      "action": "get"
+    },
+    "Result": {
+      "version": 1,
+      "deviceId": "computer-1",
+      "commandId": "cmd-computer",
+      "status": "verified",
+      "observed": {
+        "version": 1,
+        "name": "uptime",
+        "access": "read",
+        "value": 111
+      }
+    },
+    "Authorization": {
+      "version": 1,
+      "grantId": "g1",
+      "principal": "owner",
+      "deviceId": "computer-1",
+      "capability": "uptime",
+      "action": "get",
+      "state": "active"
+    }
+  }
+]
