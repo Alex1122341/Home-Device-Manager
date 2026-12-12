@@ -1,5 +1,6 @@
 """Loopback-only OneControl simulated device API."""
 
+import os
 import json
 import os
 import re
@@ -104,6 +105,12 @@ def handle(db, actor, op, body, worker):
         return finish(401, "unauthenticated")
     if actor != "owner" and op != "commands":
         return finish(403, "denied")
+    if op == "candidates":
+        from .discovery import candidates
+
+        return JSONResponse(
+            {"candidates": candidates(db)}, headers={"Cache-Control": "no-store"}
+        )
     if op == "events":
         events = db.execute("SELECT * FROM events ORDER BY seq DESC LIMIT 100")
         return finish(
@@ -274,6 +281,7 @@ def create_app(path, worker=dispatch):
             return handle(db, user[0] if user else None, op, body, worker)
 
     @app.get("/devices")
+    @app.get("/candidates")
     @app.get("/events")
     def listing(request: Request):
         return call(request, request.url.path.split("/")[-1], {})
@@ -306,7 +314,7 @@ if __name__ == "__main__":
         uvicorn.run(
             create_app(path),
             host="127.0.0.1",
-            port=8765,
+            port=int(os.environ.get("HDM_PORT", "8765")),
             access_log=False,
             proxy_headers=False,
         )

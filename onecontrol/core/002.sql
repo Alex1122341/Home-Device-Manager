@@ -1,0 +1,9 @@
+BEGIN IMMEDIATE;
+CREATE TABLE IF NOT EXISTS candidates(
+  key TEXT PRIMARY KEY, service TEXT NOT NULL, model TEXT NOT NULL,
+  last_seen TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS discovery_settings(salt BLOB NOT NULL);
+INSERT INTO discovery_settings SELECT randomblob(32) WHERE NOT EXISTS(SELECT 1 FROM discovery_settings);
+PRAGMA user_version=2;
+COMMIT;

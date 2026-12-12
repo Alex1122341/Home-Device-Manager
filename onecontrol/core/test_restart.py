@@ -18,19 +18,21 @@ from .test_api import TV, SCOPE, CMD, headers
 
 @contextmanager
 def serve(home, client):
-    with socket.socket() as probe:
-        if probe.connect_ex(("127.0.0.1", 8765)) == 0:
-            raise RuntimeError("Test requires free loopback port 8765")
     process = subprocess.Popen(
         [sys.executable, "-m", "onecontrol.core.api", "serve"],
-        env={**os.environ, "HOME": home, "USERPROFILE": home},
+        env={
+            **os.environ,
+            "HOME": home,
+            "USERPROFILE": home,
+            "HDM_PORT": str(client.base_url.port),
+        },
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
     try:
         for _ in range(100):
             if process.poll() is not None:
-                raise RuntimeError("Start failed. Check loopback port 8765.")
+                raise RuntimeError("Start failed. Check test listener.")
             try:
                 if client.get("/devices").status_code == 401:
                     yield
@@ -47,10 +49,13 @@ def serve(home, client):
 
 class RestartTest(unittest.TestCase):
     def test_loopback_restart(self):
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
         with (
             tempfile.TemporaryDirectory() as home,
             httpx.Client(
-                base_url="http://127.0.0.1:8765", timeout=10, trust_env=False
+                base_url=f"http://127.0.0.1:{port}", timeout=10, trust_env=False
             ) as client,
         ):
             owner = headers(initialize(Path(home) / ".onecontrol" / "home.sqlite"))

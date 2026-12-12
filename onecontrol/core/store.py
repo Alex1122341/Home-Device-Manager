@@ -29,7 +29,9 @@ def migrate(path):
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if version == 0:
             db.executescript((HERE / "001.sql").read_text())
-        elif version != 1:
+        if version < 2:
+            db.executescript((HERE / "002.sql").read_text())
+        elif version != 2:
             raise RuntimeError("Unsupported database version")
 
 
