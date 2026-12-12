@@ -16,4 +16,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r onecontrol/core/requirements.txt
-      - run: python -m unittest onecontrol.core.test_api onecontrol.core.test_restart -v
+      - run: python -m unittest onecontrol.core.test_api onecontrol.core.test_restart onecontrol.core.test_discovery -v

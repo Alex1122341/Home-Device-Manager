@@ -31,3 +31,7 @@ See [setup and HTTP example](../onecontrol/core/README.md). Run `python -m unitt
 - 003-C Reject missing identity, wrong scope, revoked grants, invalid commands and unapproved power writes.
 - 003-D Verify concurrent deduplication, conflicts, simulated timeouts, offline state and a second server process.
 - 003-E Confirm loopback listener, host filtering and absence of raw credentials in database and events.
+
+## 0.0.4 Discovery and Connect
+
+See [protocol choices and checks](discovery.md). 004-A requires a real authorized observation and repeat run. CI covers synthetic deduplication and unmanaged state (004-B), simulated onboarding (004-C), cancellation and denial (004-D). Protocol feasibility notes cover 004-E. Passing CI alone does not certify 004-A.

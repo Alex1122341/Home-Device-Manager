@@ -20,19 +20,28 @@ Use http://127.0.0.1:8765 and the Authorization header with Bearer followed by a
 ```python
 from getpass import getpass
 import httpx
-owner = {'Authorization':'Bearer '+getpass('Owner token: ')}
-with httpx.Client(base_url='http://127.0.0.1:8765', trust_env=False, timeout=10) as c:
-    tv = {'deviceId':'tv-1'}
-    scope = dict(tv, agent='helper', capability='volume', action='set')
-    cmd = dict(tv, version=1, commandId='demo-1', capability='volume', action='set', value=42)
-    c.post('/register', json=tv, headers=owner).raise_for_status()
-    token = c.post('/agents', json={'agent':'helper'}, headers=owner).raise_for_status().json()['token']
-    helper = {'Authorization':'Bearer '+token}
-    c.post('/grant', json=scope, headers=owner).raise_for_status()
-    print(c.post('/commands', json=cmd, headers=helper).json())  # verified, observed.value 42
-    print(c.get('/devices/tv-1/status', headers=owner).json())
-    c.post('/revoke', json=scope, headers=owner).raise_for_status()
-    print(c.post('/commands', json=cmd, headers=helper).status_code)  # 403
+
+owner = {"Authorization": "Bearer " + getpass("Owner token: ")}
+with httpx.Client(base_url="http://127.0.0.1:8765", trust_env=False, timeout=10) as c:
+    tv = {"deviceId": "tv-1"}
+    scope = dict(tv, agent="helper", capability="volume", action="set")
+    cmd = dict(
+        tv, version=1, commandId="demo-1", capability="volume", action="set", value=42
+    )
+    c.post("/register", json=tv, headers=owner).raise_for_status()
+    token = (
+        c.post("/agents", json={"agent": "helper"}, headers=owner)
+        .raise_for_status()
+        .json()["token"]
+    )
+    helper = {"Authorization": "Bearer " + token}
+    c.post("/grant", json=scope, headers=owner).raise_for_status()
+    print(
+        c.post("/commands", json=cmd, headers=helper).json()
+    )  # verified, observed.value 42
+    print(c.get("/devices/tv-1/status", headers=owner).json())
+    c.post("/revoke", json=scope, headers=owner).raise_for_status()
+    print(c.post("/commands", json=cmd, headers=helper).status_code)  # 403
 ```
 
 Owner GET routes include /devices, /devices/{id}/capabilities, /devices/{id}/status and /events (latest 100). Register tv-1, light-1, computer-1 or buds-1. POST /connectivity with deviceId and boolean online to simulate a disconnect.
@@ -41,10 +50,10 @@ Only POST /commands accepts agents. A get grant and a set grant are independent.
 
 ## Reproduce
 
-Stop any Core using port 8765. Run `npm test`, then:
+The restart test selects an ephemeral loopback port. Set HDM_PORT to run the CLI on an alternate port. Run `npm test`, then:
 
 ```sh
 python -m unittest onecontrol.core.test_api onecontrol.core.test_restart -v
 ```
 
-The restart test uses a temporary home, two Uvicorn processes and loopback HTTP. Other API tests inject timeout and incorrect readback. The SQL migration uses user_version 1. The worker runs only bundled simulator code in a short-lived Node child without HTTP credentials. This process boundary is not an OS sandbox for third-party drivers. SQLite serializes writes through dispatch for this small simulator. Real devices require durable in-flight recovery and reconciliation before external side effects.
+The restart test uses a temporary home, two Uvicorn processes and loopback HTTP. Other API tests inject timeout and incorrect readback. The SQL migration uses user_version 2. The worker runs only bundled simulator code in a short-lived Node child without HTTP credentials. This process boundary is not an OS sandbox for third-party drivers. SQLite serializes writes through dispatch for this small simulator. Real devices require durable in-flight recovery and reconciliation before external side effects.

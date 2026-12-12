@@ -5,6 +5,7 @@ HDM aims to manage household equipment across brands from one local dashboard. O
 **Two tracks.** The existing HDM 0.4.0 package runs the Apple inventory demo. OneControl 0.0.3 provides a [local FastAPI and SQLite Core](onecontrol/core/README.md) for simulated devices. Version 0.0.2 adds an [offline household simulator](onecontrol/simulator/README.md) on top of the 0.0.1 contracts. Run `npm run test:simulator` after installing dependencies. It does not install live drivers or call an AI provider.
 
 ## Start here
+- [OneControl 0.0.4 discovery and Connect](docs/discovery.md) · opt-in LAN observations and simulated onboarding
 - [Product roadmap](docs/roadmap.md) and [foundation acceptance](docs/ACCEPTANCE.md)
 - [Architecture, driver interface and threat model](docs/architecture.md)
 - Apple inventory via [USB detection](docs/iphone-connection.md), [trusted USB](docs/paired-usb.md) or [registered Wi-Fi](docs/wifi-connection.md)
