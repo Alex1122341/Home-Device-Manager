@@ -2,7 +2,7 @@
 
 HDM aims to manage household equipment across brands from one local dashboard. OneControl is the gateway inside HDM. Device discovery, setup, control and maintenance come first. Remote family assistance is optional.
 
-**Two tracks.** The existing HDM 0.4.0 package runs the Apple inventory demo. OneControl 0.0.1 is a separate foundation milestone. It tests device contracts and adaptation without hardware. It does not install live drivers or call an AI provider.
+**Two tracks.** The existing HDM 0.4.0 package runs the Apple inventory demo. OneControl 0.0.2 adds an [offline household simulator](onecontrol/simulator/README.md) on top of the 0.0.1 contracts. Run `npm run test:simulator` after installing dependencies. It does not install live drivers or call an AI provider.
 
 ## Start here
 - [Product roadmap](docs/roadmap.md) and [foundation acceptance](docs/ACCEPTANCE.md)

@@ -120,7 +120,8 @@
           "enum": [
             "tv",
             "light",
-            "computer"
+            "computer",
+            "earbuds"
           ]
         },
         "driverId": {
@@ -489,7 +490,8 @@
           "enum": [
             "tv",
             "light",
-            "computer"
+            "computer",
+            "earbuds"
           ]
         },
         "models": {

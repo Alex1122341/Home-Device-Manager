@@ -8,7 +8,8 @@
     "test": "node --test \"test/*.test.mjs\"",
     "mdm:probe": "node mdm-probe.mjs",
     "wifi:register": "node wifi-device.mjs --register-owner",
-    "test:contracts": "node --test test/contracts.test.mjs"
+    "test:contracts": "node --test test/contracts.test.mjs",
+    "test:simulator": "node --test test/simulator.test.mjs"
   },
   "engines": {
     "node": ">=22"
