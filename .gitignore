@@ -10,3 +10,7 @@ certs/
 *.mobileconfig
 *.csr
 *.cer
+
+__pycache__/
+.venv/
+*.sqlite*

@@ -4,7 +4,7 @@ Run `npm ci --ignore-scripts` once using Node 24.24.0, then `npm run test:contra
 
 | ID | Check |
 | --- | --- |
-| 001-A | onecontrol/contracts, drivers, fixtures and root test run. core, web, firmware, integrations and deployment are placeholders. |
+| 001-A | onecontrol/contracts, drivers, fixtures and root test run. web, firmware, integrations and deployment are placeholders. |
 | 001-B | contracts/v1/schema.json describes Device, Capability, Command, Result, DiscoveryCandidate, ConnectSession, Authorization, DriverManifest and HardwareNode. Validate TV, light, computer and onboarding fixtures. |
 | 001-C | Exercise driver interface, command errors, matched readback and versioned Host/MCU envelopes. |
 | 001-D | Reject malformed, missing, incompatible, out-of-range, unsupported and mismatched messages. |
@@ -21,3 +21,13 @@ Run `npm run test:simulator` after setup. [Scenario evidence and limits](../onec
 - 002-B Discover, identify, provision, pair, grant, execute and verify state.
 - 002-C Reject duplicates, identity conflicts, invalid operations and credentials. Exercise cancellation, lost packets, stale writes, timeout, offline recovery, revocation and profile replay.
 - 002-D Repeat offline with synthetic inputs and no physical transport. Compare results excluding timing.
+
+## 0.0.3 Core
+
+See [setup and HTTP example](../onecontrol/core/README.md). Run `python -m unittest onecontrol.core.test_api onecontrol.core.test_restart -v` after installing locked dependencies.
+
+- 003-A Initialize SQLite, verify single-owner setup, register TV and read capabilities and events.
+- 003-B Grant helper TV volume set, verify 20 to 42 and check persisted status.
+- 003-C Reject missing identity, wrong scope, revoked grants, invalid commands and unapproved power writes.
+- 003-D Verify concurrent deduplication, conflicts, simulated timeouts, offline state and a second server process.
+- 003-E Confirm loopback listener, host filtering and absence of raw credentials in database and events.

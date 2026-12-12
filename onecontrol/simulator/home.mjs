@@ -117,6 +117,19 @@ class Endpoint {
     return report(online ? 'connected' : 'offline');
   }
 
+  // Restore only values for this exact fixture. Never import permissions or drivers.
+  restoreValues(values) {
+    if (this.#phase !== 'paired' || this.#grant) throw new Error('Restore before authorization');
+    const device = structuredClone(this.#record.device);
+    if (values.length !== device.capabilities.length) throw new Error('Profile changed');
+    for (const [i, field] of device.capabilities.entries()) {
+      const saved = validate('Capability', values[i]);
+      if (saved.name !== field.name) throw new Error('Profile changed');
+      field.value = saved.value;
+    }
+    this.#record.device = validate('Device', device);
+  }
+
   // Recreate the host from serialized pairing and profile data. Grants are volatile.
   restart() {
     if (this.#phase !== 'paired') throw new Error('Pair first');
