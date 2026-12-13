@@ -60,6 +60,20 @@ def interact(proc, suffix):
             continue
         msg = json.loads(line)
         status = msg["status"]
+        # Record only whitelisted outcomes; never record onboarding material or SDK diagnostics.
+        if status in {"needs-code","saved","failed","paired","sample","result","revoked"}:
+            summary = {"status": status}
+            if status=="failed" and msg.get("stage") in ERRORS:
+                summary["stage"]=msg["stage"]
+            if status=="sample":
+                summary.update({k:msg.get(k) for k in ("power","watts","kwh","at")})
+            if status=="result":
+                summary["test"]=msg["result"]["status"]
+            try:
+                with (Path(os.environ["LOCALAPPDATA"])/"HDM-Lab"/"lamp-events.jsonl").open("a",encoding="utf8") as log:
+                    log.write(json.dumps(summary)+"\n")
+            except OSError:
+                print("无法保存本地回读。")
         if status == "failed":
             print(ERRORS.get(msg["stage"], "会话未确认"))
             return

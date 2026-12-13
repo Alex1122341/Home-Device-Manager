@@ -17,7 +17,7 @@ const {DclCertificateService}=await import('@matter/protocol');
 const clusters=await import('@matter/main/clusters');
 const send=(status,info={})=>console.log(JSON.stringify({status,...info}));
 let controller,stage='network',used=false;
-const input=createInterface({input:process.stdin,terminal:false});
+let input;
 try{
   const net=oneNetwork(networkInterfaces());
   const guard=()=>{if(oneNetwork(networkInterfaces())!==net)throw new Error('network')};
@@ -28,6 +28,7 @@ try{
   await controller.start();
   const ids=controller.getCommissionedNodes();
   let id=ids.length?one(ids,'ambiguous'):undefined;
+  input=createInterface({input:process.stdin,terminal:false});
   send(id===undefined?'needs-code':'saved');
   let device;
   for await(const line of input){
@@ -82,4 +83,4 @@ try{
     send('sample',await device.sample());
   }
 }catch{send('failed',{stage})}
-finally{input.close();await controller?.close().catch(()=>{});process.exitCode=0}
+finally{input?.close();await controller?.close().catch(()=>{});process.stdin.pause();process.exitCode=0}
