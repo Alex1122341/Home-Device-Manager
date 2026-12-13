@@ -25,3 +25,11 @@ Local core, basic drivers, local API/MCP and automation are intended to stay fre
 ### TP-Link 定向发现（Windows 可选）
 
 完成基础安装后运行 `.venv\Scripts\python.exe -m pip install python-kasa==0.13.0`。仅在自己的电脑上创建 `%LOCALAPPDATA%\HDM-Lab\tapo.json`，内容为 JSON 数组，每行格式如 `[["10.0.0.3","KP125M","02-00-00-00-00-01"]]`。替换为 Tapo 中本人设备的当前地址、型号和大写 MAC，支持 KP125M、C200、C210。不要提交此文件。仅在确认连接自己的家庭网络后运行 TapoDemo.cmd，在「接入」查看结果。仅对清单中的本地地址发起发现。地址和型号匹配只作识别参考，不授予控制权。地址变动需在 App 复核后更新清单。普通 Demo.cmd 和 LanDemo.cmd 不读取清单。
+
+### 真实家庭设备（Windows）
+
+基础安装后安装 python-kasa==0.13.0。在自己的家庭网络运行 TapoHome.cmd，选本机 Wi-Fi 编号。启动时向所选 IPv4 子网发送 TP-Link 发现请求，无需手填 IP。支持 KP125M、C200 和 C210。复用现有 tapo.json 的型号与 MAC，忽略旧 IP。新设备只展示，在本机核对 App 中的完整 MAC 后可登记到 %LOCALAPPDATA%/HDM-Lab/enrolled.json。删除对应登记可取消下次识别授权。仅在可信家庭网络使用，发现结果不提供密码学身份保证。
+
+浏览器输入终端显示的临时 Owner 令牌。若驱动支持插座的认证方式，启动时可在本机输入 TP-Link 账户，留空跳过。不要把密码或令牌发到聊天。TPAP 被阻止时不尝试登录。摄像头只读取发现公告中的硬件和固件版本。
+
+在设备页读取开关、功率 W、今日和本月 kWh。缺值显示横线。监测每 30 秒尝试读取，保留最近 120 条，切页或后台可能停止。停止监测后重新读取，核对实际负载，30 秒内可确认一次通电或断电。超时或回读不符先核查设备，不自动重发。仅 Owner，可操作期一小时。Ctrl+C 关闭并清除临时会话、用电记录和日志。原来的 Demo.cmd 不连接实物，TapoDemo.cmd 保留旧的定向发现。

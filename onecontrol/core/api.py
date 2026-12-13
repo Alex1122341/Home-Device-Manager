@@ -448,7 +448,7 @@ def handle(db, actor, op, body, worker):
     return finish(code, status, result=result)
 
 
-def create_app(path, worker=dispatch):
+def create_app(path, worker=dispatch, physical=None):
     migrate(path)
     app = FastAPI(openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
@@ -509,6 +509,10 @@ def create_app(path, worker=dispatch):
     def update(request: Request, body: dict):
         return call(request, request.url.path.split("/")[-1], body)
 
+    if physical is not None:
+        from .physical import install
+
+        install(app, path, physical)
     app.mount(
         "/", StaticFiles(directory=HERE.parent / "web", html=True), name="dashboard"
     )

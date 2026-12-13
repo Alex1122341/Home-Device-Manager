@@ -6,7 +6,7 @@ from ipaddress import IPv4Address
 import ifaddr
 
 
-def main():
+def choose():
     ips = []
     for adapter in ifaddr.get_adapters():
         for address in adapter.ips:
@@ -23,9 +23,16 @@ def main():
         "Read-only LAN discovery on an authorized network. Choose number or Enter to cancel: "
     ).strip()
     if not choice:
-        return
+        return None
     if choice not in {str(i + 1) for i in range(len(ips))}:
         sys.exit("Invalid interface")
+    return ips[int(choice) - 1]
+
+
+def main():
+    ip = choose()
+    if not ip:
+        return
     sys.exit(
         subprocess.call(
             [
@@ -33,7 +40,7 @@ def main():
                 "-m",
                 "onecontrol.deployment.demo",
                 "--lan",
-                ips[int(choice) - 1],
+                ip,
             ]
         )
     )

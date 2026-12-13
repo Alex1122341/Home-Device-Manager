@@ -25,7 +25,7 @@ function button(p,text,fn){
   const b=el(p,'button',text);b.onclick=()=>task(fn);return b;
 }
 async function api(path,data){
-  const r=await fetch('/'+path,{signal:AbortSignal.timeout(path==='phone'?36000:11000),method:data?'POST':'GET',headers:{Authorization:'Bearer '+key,
+  const r=await fetch('/'+path,{signal:AbortSignal.timeout(path==='phone'?36000:path==='physical'?20000:11000),method:data?'POST':'GET',headers:{Authorization:'Bearer '+key,
     'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});
   const result=await r.json();
   if(!r.ok)throw Error(r.status+' · '+result.status);
@@ -52,6 +52,7 @@ async function show(which){
   }
   el(panel,'h1',which==='设备'?'我的家':which==='授权'?'AI 授权':which);
   if(which==='设备'){
+    if(location.search==='?live')return physicalHome();
     const summary=el(panel,'div');summary.className='summary';
     const n=devices.filter(d=>d.online).length;
     for(const [count,label] of [[n,'模拟在线'],[devices.length-n,'离线'],[access.pending.length,'待审批']]){
@@ -204,4 +205,57 @@ $('#login').onsubmit=e=>{e.preventDefault();key=$('#token').value.trim();$('#tok
 if(location.hash.startsWith('#demo=')){
   key=location.hash.slice(6);history.replaceState(null,'','/');
   task(()=>show('设备'));
+}
+
+async function physicalHome(){
+  const {items}=await api('physical',{});
+  el(panel,'p','真实设备 · 本次局域网发现 '+items.length+' 台 · 重启 TapoHome 可重新发现');
+  const grid=el(panel,'div');grid.className='grid';
+  for(const item of items){
+    const box=el(grid,'article');
+    const name=item.model+' · '+item.suffix;
+    el(box,'h2',name);
+    if(item.reason){el(box,'p',item.reason);continue}
+    const info=el(box,'div'),controls=el(box,'div');
+    let timer;
+    const history=el(box,'details');el(history,'summary','本次用电记录 · 最近 120 次');
+    const samples=el(history,'div');
+    function draw(v){
+      info.replaceChildren();
+      el(info,'strong',display(v.power)+' · '+(v.watts??'—')+' W');
+      el(info,'p','今日 '+(v.today??'—')+' kWh · 本月 '+(v.month??'—')+' kWh');
+      el(info,'p','上次回读 '+when(v.at));
+      samples.prepend(Object.assign(document.createElement('p'),{textContent:when(v.at)+' · '+(v.watts??'—')+' W'}));
+      if(samples.childElementCount>120)samples.lastChild.remove();
+    }
+    item.history.forEach(draw);
+    async function query(extra={}){
+      controls.replaceChildren();
+      const v=await api('physical',{id:item.id,request:crypto.randomUUID(),...extra});
+      if(v.at)draw(v);
+      if(v.status!=='verified'){
+        clearInterval(timer);timer=null;watch.textContent='每 30 秒监测';
+        say(name+' · '+v.status+' · 未确认，请先核对状态',true);return;
+      }
+      if(v.ticket&&!timer){
+        const action=v.power?'断电':'通电';
+        button(controls,'确认'+action,async()=>{
+          if(confirm(name+' 将立即'+action+'。请核对插座和负载，确认可安全操作。'))await query({power:!v.power,ticket:v.ticket});
+        });
+        el(controls,'p','操作许可 30 秒内有效，仅一次');
+      }
+      say(name+' · 已回读 '+display(v.power));
+    }
+    button(box,'读取状态与用电',()=>query());
+    const watch=button(box,'每 30 秒监测',async()=>{
+      if(timer){clearInterval(timer);timer=null;watch.textContent='每 30 秒监测';return}
+      watch.textContent='停止监测';
+      async function tick(){
+        if(!box.isConnected||document.hidden){clearInterval(timer);timer=null;watch.textContent='每 30 秒监测';return}
+        try{await query()}catch(e){clearInterval(timer);timer=null;watch.textContent='每 30 秒监测';throw e}
+      }
+      timer=setInterval(()=>{if(!busy)task(tick)},30000);
+      await tick();
+    });
+  }
 }

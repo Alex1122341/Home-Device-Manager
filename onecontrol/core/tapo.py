@@ -106,3 +106,92 @@ async def enrolled():
     found = [r for r in results if r]
     print("Matched", len(found), "of", len(rows), flush=True)
     return found
+
+
+def identify(packet, network):
+    try:
+        d = packet["discovery_response"]["result"]
+        host = packet["meta"]["ip"]
+        ip = IPv4Address(host)
+        model = d["device_model"].split("(")[0]
+        mac = d["mac"].replace(":", "-").upper()
+        if not (
+            ip in network
+            and ip not in (network.network_address, network.broadcast_address)
+            and model in MODELS
+            and re.fullmatch(r"(?:[0-9A-F]{2}-){5}[0-9A-F]{2}", mac)
+            and matches(packet, host, model, mac)
+        ):
+            return None
+        return (
+            host,
+            model,
+            mac,
+            d.get("mgt_encrypt_schm", {}).get("encrypt_type") == "TPAP",
+        )
+    except (ValueError, AttributeError, TypeError, KeyError):
+        return None
+
+
+def select(packets, network):
+    rows = {r for p in packets if (r := identify(p, network))}
+    return sorted(
+        r for r in rows if sum(s[0] == r[0] or s[2] == r[2] for s in rows) == 1
+    )
+
+
+def versions(packets, network):
+    result = {}
+    for p in packets:
+        row = identify(p, network)
+        if not row or row[1] not in ("C200", "C210"):
+            continue
+        d = p["discovery_response"]["result"]
+        fw = str(d.get("firmware_version", "")).split(" ")[0]
+        hw = str(d.get("hardware_version", ""))
+        if all(re.fullmatch(r"[0-9]{1,4}(?:[.][0-9]{1,4}){1,3}", v) for v in (fw, hw)):
+            result[row[2]] = f"硬件 {hw} · 固件 {fw}"
+    return result
+
+
+async def automatic(interface):
+    import ifaddr
+    from kasa import Discover
+    from ipaddress import IPv4Interface
+
+    addr = next(
+        IPv4Interface((a.ip, a.network_prefix))
+        for d in ifaddr.get_adapters()
+        for a in d.ips
+        if a.is_IPv4 and a.ip == interface
+    )
+    n = addr.network
+    if not (
+        addr.ip.is_private
+        and not addr.ip.is_link_local
+        and not addr.ip.is_loopback
+        and 16 <= n.prefixlen <= 30
+    ):
+        raise ValueError("Choose a private LAN")
+    packets = []
+
+    def receive(p):
+        if len(packets) < 128:
+            packets.append(p)
+
+    devices = await Discover.discover(
+        target=str(n.broadcast_address), discovery_timeout=4, on_discovered_raw=receive
+    )
+    for device in devices.values():
+        await device.disconnect()
+    return select(packets, n), versions(packets, n)
+
+
+def known():
+    path = Path(os.environ["LOCALAPPDATA"]) / "HDM-Lab" / "tapo.json"
+    if not path.exists():
+        return set()
+    return {
+        (model, mac)
+        for _, model, mac in json.loads(path.read_text(encoding="utf-8-sig"))
+    }
