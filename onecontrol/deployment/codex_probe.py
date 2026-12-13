@@ -1,10 +1,29 @@
 """Exercise the optional Codex app-server MCP transport. No model turn or shared configuration."""
 
+from contextlib import contextmanager
+import time
 import threading, shutil, json, os, socket, subprocess, sys, tempfile
 from pathlib import Path
 import httpx
 from onecontrol.core.test_restart import serve
 from onecontrol.core.store import initialize
+
+
+@contextmanager
+def client_directory():
+    # On Windows a client background updater can briefly hold its cache open.
+    directory = tempfile.TemporaryDirectory()
+    try:
+        yield directory.name
+    finally:
+        for attempt in range(31):
+            try:
+                directory.cleanup()
+                break
+            except PermissionError:
+                if attempt == 30:
+                    raise
+                time.sleep(1)
 
 
 def probe(tmp, port, token, client, headers, scope):
@@ -137,7 +156,7 @@ if __name__ == "__main__":
         port = s.getsockname()[1]
     with (
         tempfile.TemporaryDirectory() as home,
-        tempfile.TemporaryDirectory() as tmp,
+        client_directory() as tmp,
         httpx.Client(base_url=f"http://127.0.0.1:{port}", trust_env=False) as c,
     ):
         headers = {
