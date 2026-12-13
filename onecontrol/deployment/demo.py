@@ -14,6 +14,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--lan", help="Private IPv4 address of an approved local interface"
     )
+    parser.add_argument("--tapo", action="store_true")
     args = parser.parse_args()
     os.environ["HDM_DEMO"] = "1"
     with tempfile.TemporaryDirectory() as tmp, socket.socket() as sock:
@@ -36,6 +37,14 @@ if __name__ == "__main__":
             db.execute(
                 "UPDATE devices SET profile=? WHERE id='light-1'", (json.dumps(LIGHT),)
             )
+        if args.tapo:
+            import asyncio
+            from onecontrol.core.tapo import enrolled
+            from onecontrol.core.discovery import record
+
+            rows = asyncio.run(enrolled())
+            with transaction(path) as db:
+                record(db, rows)
         if args.lan:
             from onecontrol.core.discovery import observe, record
 

@@ -125,7 +125,7 @@ async function connect(){
   el(panel,'p',rows.length?'同一设备可能提供多项服务。以下仅为发现记录，未配对、不可控制。':'暂无记录。运行 LanDemo.cmd 并选择已授权的网卡后，回到「接入」查看。');
   for(const c of rows){
     const box=el(panel,'article');
-    const hint=/Outlet|WeMo/.test(c.service)?'插座或开关候选':/Camera|ONVIF|Doorbell/.test(c.service)?'摄像头或视频设备候选':c.service==='RTSP'?'媒体服务，设备类型待确认':'设备类型待确认';
+    const hint=c.protocol==='TP-Link'?(c.service==='Kasa Outlet'?'智能插座 · 型号和地址匹配，未读取开关':'摄像头 · 型号和地址匹配，未访问视频'):/Outlet|WeMo/.test(c.service)?'插座或开关候选':/Camera|ONVIF|Doorbell/.test(c.service)?'摄像头或视频设备候选':c.service==='RTSP'?'媒体服务，设备类型待确认':'设备类型待确认';
     el(box,'h2',c.model==='unreported'?c.service:c.model);
     el(box,'p',hint+' · '+c.protocol+' / '+c.service);
     el(box,'p','上次发现 '+c.lastSeen+' UTC');

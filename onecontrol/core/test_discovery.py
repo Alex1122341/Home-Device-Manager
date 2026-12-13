@@ -154,3 +154,24 @@ class LocalServices(unittest.TestCase):
             with self.assertRaises(ValueError):
                 observe("0.0.0.0")
             send.assert_not_called()
+
+
+class TapoTests(unittest.TestCase):
+    def test_matching(self):
+        from .tapo import matches, validate
+        from ipaddress import IPv4Network
+
+        host = "10.0.0.3"
+        mac = "02-00-00-00-00-01"
+        row = [host, "KP125M", mac]
+        networks = [IPv4Network("10.0.0.0/24")]
+        validate([row], networks)
+        for bad in [[row, row], [["10.0.0.255", *row[1:]]], [["10.1.0.3", *row[1:]]]]:
+            with self.assertRaises(ValueError):
+                validate(bad, networks)
+        data = {"ip": host, "mac": mac, "device_model": "KP125M(US)"}
+        pkt = {"meta": {"ip": host}, "discovery_response": {"result": data}}
+        self.assertTrue(matches(pkt, *row))
+        for field in data:
+            with patch.dict(data, {field: "wrong"}):
+                self.assertFalse(matches(pkt, *row))

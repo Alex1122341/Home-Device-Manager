@@ -30,6 +30,7 @@ SERVICES = {
 
 
 EXTRA = {name: "SSDP" for name in TARGETS.values()}
+EXTRA.update({"Kasa Outlet": "TP-Link", "Tapo Camera": "TP-Link"})
 EXTRA["ONVIF video"] = "WS-Discovery"
 CATEGORIES = {b"7": "Outlet", b"17": "Camera", b"18": "Doorbell"}
 
@@ -101,6 +102,10 @@ def record(db, observations):
         model = raw.decode("utf8", "replace")
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9 .,()/+_-]{0,47}", model):
             model = "unreported"
+        if family in ("Kasa Outlet", "Tapo Camera"):
+            model += " / ." + props[b"slot"].decode("ascii")
+            if props[b"status"] == b"unsupported encryption":
+                model += " · 加密方式暂不兼容"
         stable = props.get(b"id") or props.get(b"deviceid") or name.casefold().encode()
         key = hmac.new(
             salt, service.encode() + b"\0" + stable, hashlib.sha256

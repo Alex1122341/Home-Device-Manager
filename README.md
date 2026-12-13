@@ -21,3 +21,7 @@
 The temporary demo is local and disposable. Existing Apple inventory utilities remain separate. The npm package version belongs to the legacy demo. See [roadmap](docs/roadmap.md), [acceptance](docs/ACCEPTANCE.md), [architecture](docs/architecture.md), [discovery](docs/discovery.md), [MCP](onecontrol/integrations/README.md) and [bridge](onecontrol/firmware/README.md).
 
 Local core, basic drivers, local API/MCP and automation are intended to stay free without device caps, mandatory cloud accounts or proprietary hardware. Never commit household data, credentials or real device identifiers.
+
+### TP-Link 定向发现（Windows 可选）
+
+完成基础安装后运行 `.venv\Scripts\python.exe -m pip install python-kasa==0.13.0`。仅在自己的电脑上创建 `%LOCALAPPDATA%\HDM-Lab\tapo.json`，内容为 JSON 数组，每行格式如 `[["10.0.0.3","KP125M","02-00-00-00-00-01"]]`。替换为 Tapo 中本人设备的当前地址、型号和大写 MAC，支持 KP125M、C200、C210。不要提交此文件。仅在确认连接自己的家庭网络后运行 TapoDemo.cmd，在「接入」查看结果。仅对清单中的本地地址发起发现。地址和型号匹配只作识别参考，不授予控制权。地址变动需在 App 复核后更新清单。普通 Demo.cmd 和 LanDemo.cmd 不读取清单。
