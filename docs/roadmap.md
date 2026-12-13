@@ -15,6 +15,10 @@ A household registers devices once, assigns rooms and owners, sees the latest ob
 | 0.0.9 Integration | Recovery, security and cross-platform regression |
 | 0.1.0 Prototype | Reproducible private installation, compatibility matrix and evidence |
 
+## 0.1.0 RC 后：双入口控制
+
+[双入口设计](dual-control-design.md)：手机控制台给家人操作，OneControl AI Gateway 给获授权的 AI 接入，两者共用 Core 的设备、权限、状态回读及审计。先做手机端和本地 MCP/CLI，再验证 Windows 固定 PowerShell 任务，最后验证私有跨网络连接和真机；不开放任意远程 Shell。本节是下一阶段规划，不改变上表及现有 0.1.0 RC 的验收状态。
+
 ## Adaptive driver strategy
 Try installed drivers, then trusted registry packages, then standard protocol mappings. For unfamiliar models, research public specifications and licensed implementations. Prefer data mappings. Treat generated code as untrusted until isolated tests, review and signing. Report missing interfaces or hardware. Never infer authorization from a model match. Keep a rollback version. Cloud research receives only approved model metadata.
 
