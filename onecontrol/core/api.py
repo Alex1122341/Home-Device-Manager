@@ -2,7 +2,8 @@
 
 import os
 import json
-import os
+from fastapi.staticfiles import StaticFiles
+from .profiles import manage, LIGHT
 import re
 import subprocess
 import sys
@@ -17,8 +18,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .store import HERE, digest, initialize, issue, migrate, transaction
 
 
-def dispatch(id, state=None, command=None):
-    data = json.dumps(dict(id=id, state=state, command=command))
+def dispatch(id, state=None, command=None, profile=None):
+    data = json.dumps(dict(id=id, state=state, command=command, profile=profile))
     env = {
         k: v
         for k, v in os.environ.items()
@@ -103,8 +104,58 @@ def handle(db, actor, op, body, worker):
 
     if not actor:
         return finish(401, "unauthenticated")
+    if op == "catalog":
+        rows = db.execute(
+            """SELECT g.device,g.capability,g.action,d.online FROM grants g JOIN devices d ON g.device=d.id
+                         WHERE agent=? AND (expires IS NULL OR expires>unixepoch()) ORDER BY 1,2,3""",
+            (actor,),
+        )
+        return finish(
+            200,
+            "ok",
+            scopes=[
+                dict(
+                    deviceId=d,
+                    capability=c,
+                    action=a,
+                    online=bool(o),
+                    driver="simulation",
+                )
+                for d, c, a, o in rows
+            ],
+        )
     if actor != "owner" and op != "commands":
         return finish(403, "denied")
+    if op == "phone":
+        if os.getenv("HDM_DEMO") == "1":
+            return finish(403, "demo-only")
+        try:
+            proc = subprocess.run(
+                ["node", str(HERE.parent / "drivers" / "phone.mjs"), "--observe"],
+                capture_output=True,
+                text=True,
+                timeout=35,
+                check=True,
+            )
+            observation = json.loads(proc.stdout)
+        except (ValueError, OSError, subprocess.SubprocessError):
+            observation = {"consistent": False}
+        finish(200, "observed" if observation["consistent"] else "unavailable")
+        return JSONResponse(
+            {"simulation": False, "observation": observation},
+            headers={"Cache-Control": "no-store"},
+        )
+    if op == "scopes":
+        return finish(
+            200,
+            "ok",
+            scopes=[
+                list(r)
+                for r in db.execute(
+                    "SELECT * FROM grants WHERE expires IS NULL OR expires>unixepoch()"
+                )
+            ],
+        )
     if op == "candidates":
         from .discovery import candidates
 
@@ -150,12 +201,33 @@ def handle(db, actor, op, body, worker):
             "INSERT INTO devices(id,state) VALUES(?,?)",
             (target, json.dumps(initial["capabilities"])),
         )
+        db.execute(
+            "UPDATE devices SET last_seen=CURRENT_TIMESTAMP,profile=? WHERE id=?",
+            (json.dumps(LIGHT) if target == "light-1" else None, target),
+        )
         return finish(201, "registered", capabilities=initial["capabilities"])
     if not row:
         return finish(404, "unknown-device")
     fields, online = json.loads(row[0]), bool(row[1])
     if op in ("status", "capabilities"):
-        return finish(200, "ok", deviceId=target, online=online, capabilities=fields)
+        room, note, seen, profile, previous = db.execute(
+            "SELECT room,maintenance,last_seen,profile,previous FROM devices WHERE id=?",
+            (target,),
+        ).fetchone()
+        return finish(
+            200,
+            "ok",
+            deviceId=target,
+            online=online,
+            capabilities=fields,
+            room=room,
+            maintenance=note,
+            lastSeen=seen,
+            profile=json.loads(profile) if profile else None,
+            rollback=bool(previous),
+        )
+    if op in ("passport", "install", "rollback"):
+        return manage(db, op, body, target, finish, worker)
     if op == "connectivity":
         if set(body) != {"deviceId", "online"} or type(body["online"]) is not bool:
             return finish(422, "invalid")
@@ -182,7 +254,10 @@ def handle(db, actor, op, body, worker):
         }:
             return finish(422, "invalid")
         if op == "grant":
-            db.execute("INSERT OR IGNORE INTO grants VALUES(?,?,?,?)", scope)
+            db.execute("DELETE FROM approvals WHERE agent=?", (agent,))
+            db.execute(
+                "INSERT OR REPLACE INTO grants VALUES(?,?,?,?,unixepoch()+86400)", scope
+            )
             return finish(200, "granted")
         db.execute("DELETE FROM grants" + where, scope)
         db.execute("DELETE FROM approvals WHERE agent=?", (agent,))
@@ -195,7 +270,12 @@ def handle(db, actor, op, body, worker):
         return finish(422, "invalid")
     if (
         agent != "owner"
-        and not db.execute("SELECT 1 FROM grants" + where, scope).fetchone()
+        and not db.execute(
+            "SELECT 1 FROM grants"
+            + where
+            + " AND (expires IS NULL OR expires>unixepoch())",
+            scope,
+        ).fetchone()
     ):
         return finish(403, "denied")
     fp, cid = fingerprint(cmd), cmd["commandId"]
@@ -223,7 +303,15 @@ def handle(db, actor, op, body, worker):
     ):
         return finish(403, "approval-required")
 
-    reply = worker(target, fields, cmd)
+    if target == "light-1":
+        mapping = json.loads(
+            db.execute("SELECT profile FROM devices WHERE id=?", (target,)).fetchone()[
+                0
+            ]
+        )
+        reply = worker(target, fields, cmd, profile=mapping)
+    else:
+        reply = worker(target, fields, cmd)
     result = reply.get("result", {})
     observed = result.get("observed", {})
     expected = next(c.copy() for c in fields if c["name"] == cap)
@@ -241,7 +329,7 @@ def handle(db, actor, op, body, worker):
     )
     if verified:
         db.execute(
-            "UPDATE devices SET state=? WHERE id=?",
+            "UPDATE devices SET state=?,last_seen=CURRENT_TIMESTAMP WHERE id=?",
             (json.dumps(expected_fields), target),
         )
         code, status = 200, "verified"
@@ -280,6 +368,8 @@ def create_app(path, worker=dispatch):
             )
             return handle(db, user[0] if user else None, op, body, worker)
 
+    @app.get("/scopes")
+    @app.get("/catalog")
     @app.get("/devices")
     @app.get("/candidates")
     @app.get("/events")
@@ -291,6 +381,10 @@ def create_app(path, worker=dispatch):
     def details(request: Request, device: str):
         return call(request, request.url.path.split("/")[-1], {"deviceId": device})
 
+    @app.post("/phone")
+    @app.post("/passport")
+    @app.post("/install")
+    @app.post("/rollback")
     @app.post("/agents")
     @app.post("/register")
     @app.post("/connectivity")
@@ -301,6 +395,9 @@ def create_app(path, worker=dispatch):
     def update(request: Request, body: dict):
         return call(request, request.url.path.split("/")[-1], body)
 
+    app.mount(
+        "/", StaticFiles(directory=HERE.parent / "web", html=True), name="dashboard"
+    )
     return app
 
 

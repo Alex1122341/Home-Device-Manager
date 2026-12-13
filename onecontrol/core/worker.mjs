@@ -4,10 +4,10 @@ import {household} from '../simulator/home.mjs';
 import {checkResult} from '../drivers/sdk.mjs';
 import {validate} from '../contracts/index.mjs';
 
-const {id, state, command, fault} = JSON.parse(readFileSync(0,'utf8'));
+const {id, state, command, fault, profile} = JSON.parse(readFileSync(0,'utf8'));
 const endpoint = household().find(d => d.id === id);
 if (!endpoint || endpoint.discover().status !== 'discovered' ||
-    endpoint.identify().status !== 'identified') {
+    endpoint.identify(profile ?? undefined).status !== 'identified') {
   process.stdout.write(JSON.stringify({status:'unsupported'}));
 } else {
   endpoint.join('demo-only');

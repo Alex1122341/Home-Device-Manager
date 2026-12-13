@@ -4,6 +4,7 @@ import {validate} from '../contracts/index.mjs';
 const profiles = new Map([
   ['switch', ['power','toggle',['tv','light']]],
   ['levelPercent', ['brightness','slider',['light']]],
+  ['dimmerPercent', ['brightness','slider',['light']]],
   ['volumePercent', ['volume','slider',['tv']]],
   ['uptimeSeconds', ['uptime','display',['computer']]]
 ]);

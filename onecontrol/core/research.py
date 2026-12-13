@@ -48,7 +48,12 @@ def advise(service, provider="offline", model=None, *, consent=False, transport=
                 "model": model,
                 "messages": [{"role": "user", "content": prompt}],
                 **(
-                    {"stream": False, "think": False, "options": {"temperature": 0}}
+                    {
+                        "stream": False,
+                        "think": False,
+                        "format": {"type": "string", "enum": [*GUIDES, "unknown"]},
+                        "options": {"temperature": 0, "num_predict": 20},
+                    }
                     if provider == "local"
                     else {}
                 ),
@@ -61,6 +66,11 @@ def advise(service, provider="offline", model=None, *, consent=False, transport=
                 "content"
             ]
         except (KeyError, IndexError, TypeError):
+            return {"status": "unconfirmed"}
+    if isinstance(label, str) and label.startswith('"'):
+        try:
+            label = json.loads(label)
+        except ValueError:
             return {"status": "unconfirmed"}
     if not isinstance(label, str) or label.strip() != service:
         return {"status": "unconfirmed"}

@@ -14,3 +14,7 @@ certs/
 __pycache__/
 .venv/
 *.sqlite*
+
+*.mpy
+onecontrol/firmware/config.py
+.ruff_cache/

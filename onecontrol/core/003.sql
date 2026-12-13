@@ -1,0 +1,12 @@
+BEGIN IMMEDIATE;
+ALTER TABLE grants ADD COLUMN expires INTEGER;
+UPDATE grants SET expires=unixepoch()+86400;
+DELETE FROM approvals;
+ALTER TABLE devices ADD COLUMN room TEXT DEFAULT 'Home';
+ALTER TABLE devices ADD COLUMN maintenance TEXT DEFAULT '';
+ALTER TABLE devices ADD COLUMN last_seen TEXT;
+ALTER TABLE devices ADD COLUMN profile TEXT;
+ALTER TABLE devices ADD COLUMN previous TEXT;
+UPDATE devices SET profile='{"version":1,"category":"light","model":"Unknown-L42","fields":["switch","levelPercent"]}' WHERE id='light-1';
+PRAGMA user_version=3;
+COMMIT;

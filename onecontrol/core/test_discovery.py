@@ -26,7 +26,7 @@ class DiscoveryTests(unittest.TestCase):
     def test_repeat_and_restart(self):
         with transaction(self.path) as db:
             self.assertEqual(record(db, [ROW, ROW])["added"], 1)
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 2)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
         migrate(self.path)
         with transaction(self.path) as db:
             self.assertEqual(record(db, [(ROW[0], "renamed", ROW[2])])["added"], 0)
