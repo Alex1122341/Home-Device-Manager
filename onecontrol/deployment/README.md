@@ -7,9 +7,9 @@ Use Node 24 and Python 3.12. Install from a clean source folder on a private mac
 | Windows | onecontrol\deployment\setup.cmd | Double-click Demo.cmd |
 | Linux | sh onecontrol/deployment/setup.sh | .venv/bin/python -m onecontrol.deployment.demo |
 
-The demo opens a browser on an ephemeral loopback port and seeds three virtual devices. If the default browser does not open, stop the demo and use [persistent setup](../core/README.md). Stop with Ctrl+C. It does not modify the persistent household database. The temporary owner credential is valid only for this disposable instance.
+The demo opens a browser on an ephemeral loopback port and seeds four virtual devices. If the default browser does not open, stop the demo and use [persistent setup](../core/README.md). Stop with Ctrl+C. It does not modify the persistent household database. The temporary owner credential is valid only for this disposable instance.
 
-For a persistent installation activate .venv, run python -m onecontrol.core.api init once in a private terminal, save the random owner credential, then run python -m onecontrol.core.api serve. Open http://127.0.0.1:8765 or set HDM_PORT to a free port beforehand. The default database is ~/.onecontrol/home.sqlite. Back up the file with the service stopped before upgrading. Migration 003 adds room metadata, mappings and grant expiry, clears legacy power approvals and sets a 24-hour expiry for legacy grants. To revert, stop the process and restore the matching database backup and earlier source together.
+For a persistent installation activate .venv, run python -m onecontrol.core.api init once in a private terminal, save the random owner credential, then run python -m onecontrol.core.api serve. Open http://127.0.0.1:8876 or set HDM_PORT to a free port beforehand. The default database is ~/.onecontrol-dual/home.sqlite. Back up the file with the service stopped before upgrading. Migration 003 adds room metadata, mappings and grant expiry, clears legacy power approvals and sets a 24-hour expiry for legacy grants. To revert, stop the process and restore the matching database backup and earlier source together.
 
 ## Acceptance commands
 

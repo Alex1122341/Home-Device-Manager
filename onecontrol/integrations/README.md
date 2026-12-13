@@ -1,8 +1,8 @@
 # Local MCP · stdio
 
-Run the persistent [Core](../core/README.md) on loopback. In 授权 create two different identities such as home-codex and home-claude. Store each issued token separately in the client's private environment. Never pass an owner token. A new identity can list only its own scopes, initially empty. Grant get on light-1 brightness. Add set separately for the simulated write demonstration. Grants expire in 24 hours. Revocation is checked even before cached receipt lookup.
+Run the persistent [Core](../core/README.md) on loopback. In 授权 create two different identities such as home-codex and home-claude. Store each issued token separately in the client's private environment. Never pass an owner token. A new identity can list only its own scopes, initially empty. Grant get on light-1 brightness. Add set separately for the simulated write demonstration. Grants last up to 24 hours. Revocation is checked even before cached receipt lookup.
 
-Run the server as a child of each client. Use absolute paths, replace ROOT and pass HDM_AGENT_TOKEN through the client launcher environment. The example configurations are templates. Neither branded client is certified in this build.
+Run the server as a child of each client. Use absolute paths, replace ROOT and pass HDM_AGENT_TOKEN through the client launcher environment. The example configurations are templates. See the [tested client matrix](../../docs/dual-candidate.md).
 
 Codex config.toml example
 
