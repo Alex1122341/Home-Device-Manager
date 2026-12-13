@@ -1,0 +1,18 @@
+BEGIN IMMEDIATE;
+CREATE TABLE policy(paused INTEGER NOT NULL);
+INSERT INTO policy VALUES(0);
+ALTER TABLE identities ADD COLUMN active INTEGER DEFAULT 1;
+ALTER TABLE identities ADD COLUMN seen INTEGER;
+ALTER TABLE identities ADD COLUMN expires INTEGER;
+UPDATE identities SET expires=unixepoch()+86400 WHERE name!='owner';
+ALTER TABLE events ADD COLUMN detail TEXT;
+ALTER TABLE receipts ADD COLUMN device TEXT;
+ALTER TABLE receipts ADD COLUMN capability TEXT;
+ALTER TABLE receipts ADD COLUMN action TEXT;
+DELETE FROM approvals;
+ALTER TABLE approvals ADD COLUMN until INTEGER;
+ALTER TABLE approvals ADD COLUMN command TEXT;
+CREATE TABLE pending(agent TEXT,id TEXT,fp TEXT,body TEXT,until INTEGER,PRIMARY KEY(agent,id));
+CREATE TABLE diagnostics(agent TEXT,task TEXT,until INTEGER,PRIMARY KEY(agent,task));
+PRAGMA user_version=4;
+COMMIT;

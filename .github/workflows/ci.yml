@@ -19,6 +19,8 @@ jobs:
       - run: sh onecontrol/deployment/verify.sh
       - run: mpy-cross onecontrol/firmware/wire.py && mpy-cross onecontrol/firmware/main.py
       - run: HDM_CHROME=$(which google-chrome) python -m onecontrol.deployment.browser
+      - run: python -m unittest onecontrol.deployment.test_dual -v
+      - run: HDM_CHROME=$(which google-chrome) python -m onecontrol.deployment.dual
       - name: Full historical regression on other branches and pull requests
         if: github.ref != 'refs/heads/feature/onecontrol-foundation'
         run: |

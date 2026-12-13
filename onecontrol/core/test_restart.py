@@ -58,7 +58,7 @@ class RestartTest(unittest.TestCase):
                 base_url=f"http://127.0.0.1:{port}", timeout=10, trust_env=False
             ) as client,
         ):
-            owner = headers(initialize(Path(home) / ".onecontrol" / "home.sqlite"))
+            owner = headers(initialize(Path(home) / ".onecontrol-dual" / "home.sqlite"))
             with serve(home, client):
                 self.assertEqual(
                     client.post("/register", headers=owner, json=TV).status_code, 201

@@ -14,3 +14,32 @@ label{display:block;margin:9px 0}input[type=number]{width:95px}
 #msg.error{border-color:#bd5025;background:#f8e9de}
 .tag{color:#136d59;font-size:14px;font-weight:600}
 @media(max-width:540px){header small{font-size:10px}nav button{padding:7px}article{padding:14px}}
+body{background:#f1f5f4;color:#183f36}button,input,select{min-height:44px;touch-action:manipulation}
+main{max-width:1120px}nav{margin-bottom:24px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);background:#103832;border-radius:22px;padding:14px 2%;margin-bottom:16px}
+.summary button{display:grid;text-align:left;background:none;color:#abdbcd;margin:0}
+.summary b{font-size:32px;color:white;font-weight:500}
+.rooms{display:flex;overflow:auto;gap:6px;margin-bottom:16px}
+.rooms button{white-space:nowrap;border-radius:22px;background:white;color:#1c594c}
+.rooms button[aria-current=true]{background:#c7eadb}
+.device{font-size:22px;font-weight:700;color:#163d36;background:transparent;padding:0}
+.device:hover{color:white}
+article small{color:#527868}
+article p{font-size:14px}
+hr{border:0;border-bottom:1px solid #dce7e4;margin:14px 0}strong{display:block}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #de8f30}
+#msg:not(:empty){position:sticky;top:12px;z-index:2}
+#msg.error{background:#f8dfd1}
+@media(max-width:640px){
+nav:not([hidden]){position:fixed;bottom:0;left:0;right:0;z-index:4;background:white;padding:6px 2px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,1fr);box-shadow:0 -2px 14px #153c3214;margin:0}
+nav button{font-size:14px;margin:0;padding:3px}
+main{padding:8px 4% 112px}.summary button{padding:5px;font-size:14px}h1{font-size:26px}
+}
+@media(max-width:640px){
+html{scroll-padding-bottom:100px}
+header{padding:12px 5%}h1{font-size:24px;margin:10px 0}
+.summary{padding:6px 3%;margin-bottom:10px}.summary b{font-size:24px}.rooms{margin-bottom:8px}
+article p{margin:5px 0}article label{margin:4px 0}
+#msg:not(:empty){margin:6px 0;padding:8px}
+article label:has(input[type=number]){display:inline-block}
+}

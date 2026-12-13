@@ -3,6 +3,7 @@
 import os
 import json
 from fastapi.staticfiles import StaticFiles
+from .policy import control, cancel, receipt
 from .profiles import manage, LIGHT
 import re
 import subprocess
@@ -83,9 +84,51 @@ def valid_command(cmd):
 def handle(db, actor, op, body, worker):
     target = body.get("deviceId")
 
+    now = db.execute("SELECT unixepoch()").fetchone()[0]
+    db.execute("DELETE FROM pending WHERE until<=?", (now,))
+    db.execute("DELETE FROM approvals WHERE until<=?", (now,))
+
     def finish(code, status, **extra):
+        detail = {}
+        if (
+            actor
+            and op in ("commands", "approve")
+            and valid_command(body)
+            and valid_id(target)
+            and body.get("capability") in ("power", "volume", "brightness", "uptime")
+        ):
+            detail = {
+                k: body[k]
+                for k in ("commandId", "capability", "action", "value")
+                if k in body
+            }
+            result = extra.get("result", {})
+            if result.get("status") == "verified":
+                detail["observed"] = result["observed"]["value"]
+        if actor == "owner" and op in (
+            "grant",
+            "revoke",
+            "disable",
+            "decision",
+            "approve",
+            "diagnostic-access",
+            "agents",
+        ):
+            if valid_id(body.get("agent")):
+                detail["agent"] = body["agent"]
+            if valid_id(body.get("id")):
+                detail["commandId"] = body["id"]
+            if body.get("capability") in ("power", "volume", "brightness", "uptime"):
+                detail["capability"] = body["capability"]
+            if body.get("action") in ("get", "set"):
+                detail["action"] = body["action"]
+        if op in ("diagnostic", "diagnostic-access") and body.get("task") in (
+            "core",
+            "storage",
+        ):
+            detail["task"] = body["task"]
         db.execute(
-            "INSERT INTO events(actor,operation,device,outcome) VALUES(?,?,?,?)",
+            "INSERT INTO events(actor,operation,device,outcome,detail) VALUES(?,?,?,?,?)",
             (
                 actor,
                 op,
@@ -94,25 +137,48 @@ def handle(db, actor, op, body, worker):
                 and db.execute("SELECT 1 FROM devices WHERE id=?", (target,)).fetchone()
                 else None,
                 status,
+                json.dumps(detail),
             ),
         )
         return JSONResponse(
-            dict(simulation=True, status=status, **extra),
+            dict(simulation=op != "diagnostic", status=status, **extra),
             status_code=code,
             headers={"Cache-Control": "no-store"},
         )
 
     if not actor:
         return finish(401, "unauthenticated")
+    if actor != "owner":
+        if db.execute("SELECT paused FROM policy").fetchone()[0]:
+            return finish(403, "paused")
+        if not db.execute(
+            "UPDATE identities SET seen=? WHERE name=? AND active=1 AND expires>?",
+            (now, actor, now),
+        ).rowcount:
+            return finish(403, "disabled")
+    if op in ("diagnostic", "diagnostic-access"):
+        from .diagnostics import handle as diagnose
+
+        return diagnose(db, actor, body, op, now, finish)
+    if op == "receipt":
+        return receipt(db, actor, body, finish, now)
     if op == "catalog":
         rows = db.execute(
-            """SELECT g.device,g.capability,g.action,d.online FROM grants g JOIN devices d ON g.device=d.id
+            """SELECT g.device,g.capability,g.action,d.online,g.expires FROM grants g JOIN devices d ON g.device=d.id
                          WHERE agent=? AND (expires IS NULL OR expires>unixepoch()) ORDER BY 1,2,3""",
             (actor,),
         )
         return finish(
             200,
             "ok",
+            host="OneControl · local",
+            tasks=[
+                r[0]
+                for r in db.execute(
+                    "SELECT task FROM diagnostics WHERE agent=? AND until>?",
+                    (actor, now),
+                )
+            ],
             scopes=[
                 dict(
                     deviceId=d,
@@ -120,12 +186,15 @@ def handle(db, actor, op, body, worker):
                     action=a,
                     online=bool(o),
                     driver="simulation",
+                    expires=expiry,
                 )
-                for d, c, a, o in rows
+                for d, c, a, o, expiry in rows
             ],
         )
     if actor != "owner" and op != "commands":
         return finish(403, "denied")
+    if op in ("access", "decision", "pause", "disable"):
+        return control(db, op, body, finish, now)
     if op == "phone":
         if os.getenv("HDM_DEMO") == "1":
             return finish(403, "demo-only")
@@ -246,6 +315,16 @@ def handle(db, actor, op, body, worker):
     scope = (agent, target, cap, action)
     where = " WHERE agent=? AND device=? AND capability=? AND action=?"
     if op in ("grant", "revoke"):
+        body = body.copy()
+        ttl = body.pop("ttl", 86400)
+        if type(ttl) is not int or ttl not in (900, 3600, 86400):
+            return finish(422, "invalid")
+        identity = db.execute(
+            "SELECT expires FROM identities WHERE name=? AND active=1 AND expires>?",
+            (agent, now),
+        ).fetchone()
+        if not identity:
+            return finish(422, "unknown-agent")
         if agent == "owner" or set(body) != {
             "agent",
             "deviceId",
@@ -254,13 +333,14 @@ def handle(db, actor, op, body, worker):
         }:
             return finish(422, "invalid")
         if op == "grant":
-            db.execute("DELETE FROM approvals WHERE agent=?", (agent,))
+            cancel(db, agent)
             db.execute(
-                "INSERT OR REPLACE INTO grants VALUES(?,?,?,?,unixepoch()+86400)", scope
+                "INSERT OR REPLACE INTO grants VALUES(?,?,?,?,?)",
+                (*scope, min(now + ttl, identity[0])),
             )
             return finish(200, "granted")
         db.execute("DELETE FROM grants" + where, scope)
-        db.execute("DELETE FROM approvals WHERE agent=?", (agent,))
+        cancel(db, agent)
         return finish(200, "revoked")
 
     cmd = dict(body)
@@ -288,10 +368,24 @@ def handle(db, actor, op, body, worker):
             return finish(409, "conflict")
         return finish(saved[1], "replayed", result=json.loads(saved[2]))
     restricted = agent != "owner" and cap == "power" and action == "set"
+    if db.execute(
+        "SELECT 1 FROM approvals WHERE agent=? AND command=? AND fingerprint!=?",
+        (agent, cid, fp),
+    ).fetchone():
+        return finish(403, "denied")
+    waiting = db.execute(
+        "SELECT fp FROM pending WHERE agent=? AND id=?", (agent, cid)
+    ).fetchone()
+    if waiting and waiting[0] != fp:
+        return finish(409, "conflict")
     if op == "approve":
         if not restricted:
             return finish(422, "not-required")
-        db.execute("INSERT OR IGNORE INTO approvals VALUES(?,?)", (agent, fp))
+        db.execute("DELETE FROM pending WHERE agent=? AND id=?", (agent, cid))
+        db.execute(
+            "INSERT OR REPLACE INTO approvals VALUES(?,?,?,?)",
+            (agent, fp, now + 120, cid),
+        )
         return finish(200, "approved")
     if not online:
         return finish(503, "offline")
@@ -301,6 +395,13 @@ def handle(db, actor, op, body, worker):
             "DELETE FROM approvals WHERE agent=? AND fingerprint=?", (agent, fp)
         ).rowcount
     ):
+        until = db.execute(
+            "SELECT min(expires,?) FROM grants" + where, (now + 120, *scope)
+        ).fetchone()[0]
+        db.execute(
+            "INSERT OR IGNORE INTO pending VALUES(?,?,?,?,?)",
+            (agent, cid, fp, json.dumps(cmd), until),
+        )
         return finish(403, "approval-required")
 
     if target == "light-1":
@@ -341,8 +442,8 @@ def handle(db, actor, op, body, worker):
         )
         result = dict(status="failed", error=status, commandId=cid)
     db.execute(
-        "INSERT INTO receipts VALUES(?,?,?,?,?)",
-        (actor, cid, fp, code, json.dumps(result)),
+        "INSERT INTO receipts VALUES(?,?,?,?,?,?,?,?)",
+        (actor, cid, fp, code, json.dumps(result), target, cap, action),
     )
     return finish(code, status, result=result)
 
@@ -366,8 +467,15 @@ def create_app(path, worker=dispatch):
                 if auth.startswith("Bearer ")
                 else None
             )
+            if (
+                user
+                and user[0] == "owner"
+                and req.headers.get("X-OneControl-Client") == "agent"
+            ):
+                user = None
             return handle(db, user[0] if user else None, op, body, worker)
 
+    @app.get("/access")
     @app.get("/scopes")
     @app.get("/catalog")
     @app.get("/devices")
@@ -381,6 +489,12 @@ def create_app(path, worker=dispatch):
     def details(request: Request, device: str):
         return call(request, request.url.path.split("/")[-1], {"deviceId": device})
 
+    @app.post("/diagnostic")
+    @app.post("/diagnostic-access")
+    @app.post("/decision")
+    @app.post("/disable")
+    @app.post("/pause")
+    @app.post("/receipt")
     @app.post("/phone")
     @app.post("/passport")
     @app.post("/install")
@@ -402,7 +516,7 @@ def create_app(path, worker=dispatch):
 
 
 if __name__ == "__main__":
-    path = Path.home() / ".onecontrol" / "home.sqlite"
+    path = Path.home() / ".onecontrol-dual" / "home.sqlite"
     if sys.argv[1:] == ["init"]:
         if not sys.stdout.isatty():
             sys.exit("Initialize from a private terminal")
@@ -411,7 +525,7 @@ if __name__ == "__main__":
         uvicorn.run(
             create_app(path),
             host="127.0.0.1",
-            port=int(os.environ.get("HDM_PORT", "8765")),
+            port=int(os.environ.get("HDM_PORT", "8876")),
             access_log=False,
             proxy_headers=False,
         )

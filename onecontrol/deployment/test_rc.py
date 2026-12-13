@@ -76,7 +76,7 @@ class RC(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.home = folder.name
-        self.path = Path(self.home) / ".onecontrol" / "home.sqlite"
+        self.path = Path(self.home) / ".onecontrol-dual" / "home.sqlite"
         self.auth = {"Authorization": "Bearer " + initialize(self.path)}
         self.c = TestClient(
             create_app(self.path), base_url="http://localhost", headers=self.auth

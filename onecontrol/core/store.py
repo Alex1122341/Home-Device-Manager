@@ -33,13 +33,18 @@ def migrate(path):
             db.executescript((HERE / "002.sql").read_text())
         if version < 3:
             db.executescript((HERE / "003.sql").read_text())
-        elif version != 3:
+        if version < 4:
+            db.executescript((HERE / "004.sql").read_text())
+        elif version != 4:
             raise RuntimeError("Unsupported database version")
 
 
 def issue(db, name):
     token = secrets.token_urlsafe(32)
-    db.execute("INSERT INTO identities VALUES (?,?)", (name, digest(token)))
+    db.execute(
+        "INSERT INTO identities(name,digest,expires) VALUES (?,?,CASE WHEN ?='owner' THEN NULL ELSE unixepoch()+86400 END)",
+        (name, digest(token), name),
+    )
     return token
 
 

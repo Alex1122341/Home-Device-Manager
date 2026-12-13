@@ -25,10 +25,10 @@ def check(p, client, owner, width):
     click("取消")
     click("智能灯")
     click("确认接入")
-    page.get_by_label("目标 brightness").fill("76")
+    page.get_by_label("目标 亮度").fill("76")
     click("应用")
     expect(page.locator("#msg")).to_contain_text("已确认")
-    expect(page.locator("strong").first).to_have_text("brightness · 76")
+    expect(page.locator("strong").first).to_have_text("亮度 · 76")
     page.locator("summary").click()
     page.get_by_label("房间").fill("卧室")
     click("保存")
@@ -63,7 +63,7 @@ def check(p, client, owner, width):
     expect(page.locator("article").filter(has_text="denied")).to_have_count(1)
     assert token not in page.locator("body").inner_text()
     click("设备")
-    expect(page.locator("strong").first).to_have_text("brightness · 76")
+    expect(page.locator("strong").first).to_have_text("亮度 · 76")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     if os.getenv("HDM_CAPTURE"):
         page.screenshot(
@@ -90,7 +90,7 @@ if __name__ == "__main__":
                     base_url=f"http://127.0.0.1:{port}", trust_env=False
                 ) as client,
             ):
-                key = initialize(Path(home) / ".onecontrol" / "home.sqlite")
+                key = initialize(Path(home) / ".onecontrol-dual" / "home.sqlite")
                 with serve(home, client):
                     check(browser, client, key, width)
         browser.close()

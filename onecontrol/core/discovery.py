@@ -115,7 +115,7 @@ if __name__ == "__main__":
     parser.add_argument("--interface", required=True)
     parser.add_argument("--repeat", action="store_true")
     parser.add_argument(
-        "--db", type=Path, default=Path.home() / ".onecontrol" / "home.sqlite"
+        "--db", type=Path, default=Path.home() / ".onecontrol-dual" / "home.sqlite"
     )
     args = parser.parse_args()
     migrate(args.db)

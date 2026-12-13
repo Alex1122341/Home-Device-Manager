@@ -15,6 +15,7 @@ if __name__ == "__main__":
         with transaction(path) as db:
             for device, room in [
                 ("tv-1", "客厅"),
+                ("light-1", "客厅"),
                 ("computer-1", "书房"),
                 ("buds-1", "随身"),
             ]:
@@ -23,6 +24,11 @@ if __name__ == "__main__":
                     "INSERT INTO devices(id,room,state,last_seen) VALUES(?,?,?,CURRENT_TIMESTAMP)",
                     (device, room, json.dumps(initial["capabilities"])),
                 )
+            from onecontrol.core.profiles import LIGHT
+
+            db.execute(
+                "UPDATE devices SET profile=? WHERE id='light-1'", (json.dumps(LIGHT),)
+            )
         sock.bind(("127.0.0.1", 0))
         url = "http://127.0.0.1:" + str(sock.getsockname()[1])
         print("Temporary simulation", url, flush=True)
