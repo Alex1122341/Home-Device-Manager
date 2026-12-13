@@ -107,3 +107,50 @@ class DiscoveryTests(unittest.TestCase):
                 )["status"],
                 "suggested",
             )
+
+
+class LocalServices(unittest.TestCase):
+    def test_protocols(self):
+        from .announcements import ssdp, video, SOAP, WSA, WSD
+
+        msg = b"HTTP/1.1 200 OK\r\nST: urn:Belkin:device:controllee:1\r\nUSN: uuid:private-id::device\r\nLOCATION: http://invalid.test\r\n\r\n"
+        packet = f'<Envelope xmlns="{SOAP}" xmlns:a="{WSA}" xmlns:d="{WSD}"><Header><a:RelatesTo>our-id</a:RelatesTo></Header><Body><d:ProbeMatches><d:ProbeMatch><a:EndpointReference><a:Address>urn:uuid:camera-id</a:Address></a:EndpointReference><d:Types>dn:NetworkVideoTransmitter</d:Types></d:ProbeMatch></d:ProbeMatches></Body></Envelope>'.encode()
+        self.assertFalse(list(video(packet, "other")))
+        self.assertFalse(list(video(b"<!DOCTYPE xml>" + packet, "our-id")))
+        self.assertFalse(list(ssdp(msg.replace(b"controllee", b"other"))))
+        rows = [
+            *ssdp(msg),
+            *video(packet, "our-id"),
+            ("_hap._tcp.local.", "private-name", {b"ci": b"7"}),
+            ("_hap._tcp.local.", "cam", {b"ci": b"17"}),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "test.sqlite"
+            initialize(path)
+            with transaction(path) as db:
+                self.assertEqual(record(db, rows)["added"], 4)
+                self.assertEqual(record(db, rows)["added"], 0)
+                items = candidates(db)
+                self.assertEqual(
+                    {i["protocol"] for i in items}, {"SSDP", "WS-Discovery", "mDNS"}
+                )
+                self.assertEqual(
+                    {i["service"] for i in items},
+                    {"WeMo switch", "HomeKit Outlet", "HomeKit Camera", "ONVIF video"},
+                )
+                self.assertFalse(any(i["managed"] or i["paired"] for i in items))
+            for secret in (
+                b"camera-id",
+                b"private-id",
+                b"private-name",
+                b"invalid.test",
+            ):
+                self.assertNotIn(secret, path.read_bytes())
+
+    def test_no_fallback(self):
+        from .discovery import observe
+
+        with patch("onecontrol.core.discovery.announcements") as send:
+            with self.assertRaises(ValueError):
+                observe("0.0.0.0")
+            send.assert_not_called()

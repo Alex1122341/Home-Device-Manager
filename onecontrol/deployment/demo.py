@@ -1,4 +1,4 @@
-"""Temporary simulation only. No persistent credentials or discovery."""
+"""Temporary simulation with optional, explicit, read-only LAN discovery."""
 
 import os, socket, tempfile, threading, webbrowser
 from pathlib import Path
@@ -8,6 +8,13 @@ from onecontrol.core.store import initialize, transaction
 import json
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--lan", help="Private IPv4 address of an approved local interface"
+    )
+    args = parser.parse_args()
     os.environ["HDM_DEMO"] = "1"
     with tempfile.TemporaryDirectory() as tmp, socket.socket() as sock:
         path = Path(tmp) / "demo.sqlite"
@@ -29,6 +36,13 @@ if __name__ == "__main__":
             db.execute(
                 "UPDATE devices SET profile=? WHERE id='light-1'", (json.dumps(LIGHT),)
             )
+        if args.lan:
+            from onecontrol.core.discovery import observe, record
+
+            print("Read-only local discovery in progress...", flush=True)
+            rows = observe(args.lan)
+            with transaction(path) as db:
+                print(record(db, rows), flush=True)
         sock.bind(("127.0.0.1", 0))
         url = "http://127.0.0.1:" + str(sock.getsockname()[1])
         print("Temporary simulation", url, flush=True)

@@ -9,6 +9,7 @@ import time
 from ipaddress import IPv4Address
 from pathlib import Path
 
+from .announcements import announcements, TARGETS
 from .store import migrate, transaction
 
 SERVICES = {
@@ -17,12 +18,23 @@ SERVICES = {
     "_airplay._tcp.local.": ("AirPlay", b"model"),
     "_apple-mobdev2._tcp.local.": ("AppleMobile", b"model"),
     "_hap._tcp.local.": ("HomeKit", b"md"),
+    "_hap._udp.local.": ("HomeKit UDP", b"md"),
+    "_matterc._udp.local.": ("Matter setup", b"vp"),
+    "_shelly._tcp.local.": ("Shelly", b"model"),
+    "_esphomelib._tcp.local.": ("ESPHome", b"model"),
+    "_ewelink._tcp.local.": ("eWeLink", b"model"),
+    "_rtsp._tcp.local.": ("RTSP", b"model"),
     "_ipp._tcp.local.": ("IPP", b"ty"),
     "_matter._tcp.local.": ("Matter", b"vp"),
 }
 
 
-def browse(interface, seconds=5):
+EXTRA = {name: "SSDP" for name in TARGETS.values()}
+EXTRA["ONVIF video"] = "WS-Discovery"
+CATEGORIES = {b"7": "Outlet", b"17": "Camera", b"18": "Doorbell"}
+
+
+def browse(interface, seconds=8):
     from zeroconf import IPVersion, ServiceBrowser, Zeroconf
 
     address = IPv4Address(interface)
@@ -45,7 +57,7 @@ def browse(interface, seconds=5):
         time.sleep(seconds)
         browser.cancel()
         for service, name in sorted(names):
-            info = zc.get_service_info(service, name, timeout=500)
+            info = zc.get_service_info(service, name, timeout=1200)
             if (
                 info
                 and info.addresses
@@ -60,7 +72,7 @@ def candidates(db):
     return [
         dict(
             candidateId=key,
-            protocol="mDNS",
+            protocol=EXTRA.get(service, "mDNS"),
             service=service,
             model=model,
             lastSeen=seen,
@@ -79,9 +91,12 @@ def record(db, observations):
     seen = set()
     added = 0
     for service, name, props in observations:
-        if service not in SERVICES or not name:
+        if (service not in SERVICES and service not in EXTRA) or not name:
             continue
-        family, field = SERVICES[service]
+        family, field = SERVICES.get(service, (service, b"model"))
+        category = CATEGORIES.get(props.get(b"ci"))
+        if family.startswith("HomeKit") and category:
+            family += " " + category
         raw = props.get(field) or b""
         model = raw.decode("utf8", "replace")
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9 .,()/+_-]{0,47}", model):
@@ -110,6 +125,12 @@ def record(db, observations):
     }
 
 
+def observe(interface):
+    rows = list(browse(interface))
+    rows.extend(announcements(interface))
+    return rows
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--interface", required=True)
@@ -120,6 +141,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     migrate(args.db)
     for _ in range(2 if args.repeat else 1):
-        rows = list(browse(args.interface))
+        rows = observe(args.interface)
         with transaction(args.db) as db:
             print(json.dumps(record(db, rows)), flush=True)

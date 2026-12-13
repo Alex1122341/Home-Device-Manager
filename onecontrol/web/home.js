@@ -120,8 +120,16 @@ async function connect(){
     const r=(await api('phone',{})).observation;
     say(r.consistent?'USB 只读 · '+r.second.model+' / iOS '+r.second.system:'未确认连接，请检查 USB 与手机信任状态',!r.consistent);
   });
-  for(const c of (await api('candidates')).candidates)
-    el(panel,'article',c.service+' · '+c.model+' · 未授权 / 仅发现 · '+c.lastSeen);
+  const rows=(await api('candidates')).candidates;
+  el(panel,'h2','局域网公告 · '+rows.length+' 条');
+  el(panel,'p',rows.length?'同一设备可能提供多项服务。以下仅为发现记录，未配对、不可控制。':'暂无记录。运行 LanDemo.cmd 并选择已授权的网卡后，回到「接入」查看。');
+  for(const c of rows){
+    const box=el(panel,'article');
+    const hint=/Outlet|WeMo/.test(c.service)?'插座或开关候选':/Camera|ONVIF|Doorbell/.test(c.service)?'摄像头或视频设备候选':c.service==='RTSP'?'媒体服务，设备类型待确认':'设备类型待确认';
+    el(box,'h2',c.model==='unreported'?c.service:c.model);
+    el(box,'p',hint+' · '+c.protocol+' / '+c.service);
+    el(box,'p','上次发现 '+c.lastSeen+' UTC');
+  }
 }
 function driver(d){
   const box=el(panel,'article'),deviceId=d.deviceId;
