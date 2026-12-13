@@ -1,4 +1,6 @@
-# OneControl 0.0.1 acceptance
+# OneControl acceptance
+
+## 0.0.1 Foundation
 
 Run `npm ci --ignore-scripts` once using Node 24.24.0, then `npm run test:contracts`. Full regression uses `npm test`. Record exact commit, totals and CI separately from version promotion.
 
@@ -35,3 +37,18 @@ See [setup and HTTP example](../onecontrol/core/README.md). Run `python -m unitt
 ## 0.0.4 Discovery and Connect
 
 See [protocol choices and checks](discovery.md). 004-A requires a real authorized observation and repeat run. CI covers synthetic deduplication and unmanaged state (004-B), simulated onboarding (004-C), cancellation and denial (004-D). Protocol feasibility notes cover 004-E. Passing CI alone does not certify 004-A.
+
+## OneControl prototype gates
+
+The historical sections above define the earlier milestones. The [candidate matrix](../STATUS.md) records evidence and gaps. Automated success does not replace physical verification.
+
+| Stage | Required evidence |
+| --- | --- |
+| 005 | Eligible driver, exact/candidate/unsupported distinction, two real categories with before/after evidence, fresh authorized network join, mismatch rejection and compatibility notes |
+| 006 | Owner UI, real and simulated controls, cancel and fallback, scoped permissions and audit, responsive keyboard and stale-state handling |
+| 007 | Both actual clients using separate stdio identities, bounded tool access, real readback, revocation, spoof and error tests |
+| 008 | Board build/flash, authenticated peer, radio target, reconnect and replay behavior, power, RAM and update evidence |
+| 009 | Three controlled categories including MCU, same Core across clients, recovery, license and trust review, network-independent operation |
+| 010 | Clean install, real repeat discovery, onboarding, three physical controls, both real clients, reliability, reproducible package and sign-off |
+
+Hardware gaps remain open until physical evidence is available. A release tag represents verification of the complete set. This branch delivers an untagged software candidate.

@@ -1,4 +1,4 @@
-# OneControl 0.0.3 · local simulated Core
+# OneControl 0.1.0 RC · local Core
 
 From the checkout root install Node 24.24.0 and Python 3.12. Use a private local account and terminal.
 
@@ -46,7 +46,7 @@ with httpx.Client(base_url="http://127.0.0.1:8765", trust_env=False, timeout=10)
 
 Owner GET routes include /devices, /devices/{id}/capabilities, /devices/{id}/status and /events (latest 100). Register tv-1, light-1, computer-1 or buds-1. POST /connectivity with deviceId and boolean online to simulate a disconnect.
 
-Only POST /commands accepts agents. A get grant and a set grant are independent. Agent power writes require the owner to POST /approve with the exact command plus agent. Each approval covers one fingerprint. Revoking any scope clears that agent's outstanding approvals. Authorization precedes receipt lookup. Reusing a command ID with a different payload returns 409. A timeout receipt remains a failure on retry. Use a new ID after checking state. Offline requests never dispatch.
+Agents can query GET /catalog and invoke POST /commands. New grants expire in 24 hours. A get grant and a set grant are independent. Agent power writes require the owner to POST /approve with the exact command plus agent. Each approval covers one fingerprint. Revoking any scope clears that agent's outstanding approvals. Authorization precedes receipt lookup. Reusing a command ID with a different payload returns 409. A timeout receipt remains a failure on retry. Use a new ID after checking state. Offline requests never dispatch.
 
 ## Reproduce
 
@@ -56,4 +56,4 @@ The restart test selects an ephemeral loopback port. Set HDM_PORT to run the CLI
 python -m unittest onecontrol.core.test_api onecontrol.core.test_restart -v
 ```
 
-The restart test uses a temporary home, two Uvicorn processes and loopback HTTP. Other API tests inject timeout and incorrect readback. The SQL migration uses user_version 2. The worker runs only bundled simulator code in a short-lived Node child without HTTP credentials. This process boundary is not an OS sandbox for third-party drivers. SQLite serializes writes through dispatch for this small simulator. Real devices require durable in-flight recovery and reconciliation before external side effects.
+The restart test uses a temporary home, two Uvicorn processes and loopback HTTP. Other API tests inject timeout and incorrect readback. The SQL migration uses user_version 3. The worker runs only bundled simulator code in a short-lived Node child without HTTP credentials. This process boundary is not an OS sandbox for third-party drivers. SQLite serializes writes through dispatch for this small simulator. Real devices require durable in-flight recovery and reconciliation before external side effects.

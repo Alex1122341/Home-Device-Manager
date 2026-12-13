@@ -1,17 +1,19 @@
-# HDM · Home Device Manager
+# HDM / OneControl · 0.1.0 RC
 
-HDM aims to manage household equipment across brands from one local dashboard. OneControl is the gateway inside HDM. Device discovery, setup, control and maintenance come first. Remote family assistance is optional.
+家庭设备管理本地原型。控制台可管理模拟设备、试装和回滚智能灯字段映射、授权 Agent、核对回读和操作日志。真实 iPhone 仅支持已信任的 Windows USB 只读检查。尚未完成真实家庭网关验收。
 
-**Two tracks.** The existing HDM 0.4.0 package runs the Apple inventory demo. OneControl 0.0.3 provides a [local FastAPI and SQLite Core](onecontrol/core/README.md) for simulated devices. Version 0.0.2 adds an [offline household simulator](onecontrol/simulator/README.md) on top of the 0.0.1 contracts. Run `npm run test:simulator` after installing dependencies. It does not install live drivers or call an AI provider.
+**[安装与运行](onecontrol/deployment/README.md) · [兼容性和验收证据](STATUS.md) · [手机宽度截图](docs/dashboard-390.png)**
 
-## Start here
-- [OneControl 0.0.4 discovery and Connect](docs/discovery.md) · opt-in LAN observations and simulated onboarding
-- [Product roadmap](docs/roadmap.md) and [foundation acceptance](docs/ACCEPTANCE.md)
-- [Architecture, driver interface and threat model](docs/architecture.md)
-- Apple inventory via [USB detection](docs/iphone-connection.md), [trusted USB](docs/paired-usb.md) or [registered Wi-Fi](docs/wifi-connection.md)
+![一次性模拟家庭，包含耳机、电脑和电视](docs/demo-home.png)
 
-Use Node 24.24.0. From a clean checkout run `npm ci --ignore-scripts`, then `npm test`. Run just the foundation with `npm run test:contracts`. Dependency installation requires npm access or a primed cache. Node tests use synthetic records. The Python restart test uses localhost and temporary credentials.
+## 三分钟演示
 
-For the existing demo run `npm start` and open http://127.0.0.1:8080. Its in-memory Apple command queue simulates dispatch. Never commit credentials, device identifiers or household telemetry.
+1. Windows 安装 Python 3.12 和 Node 24 后，在已解压的仓库根目录双击 Demo.cmd。首次启动下载依赖。Linux 参见安装说明。
+2. 打开「接入」，点击「智能灯」，确认模拟目标。取消后不会注册设备。
+3. 在「设备」将亮度设为 76，点击「应用」，确认读数。展开「档案与维护」设置房间。
+4. 在「驱动」试装调光映射并回滚。在「授权」创建测试身份，授予单项权限再撤销，在「记录」检查操作。
+5. 在终端按 Ctrl+C 结束临时演示。持久运行请按 [Core 说明](onecontrol/core/README.md) 初始化独立账户。
 
-Local core, basic drivers, local API/MCP and automation are intended to stay free without device caps, mandatory cloud accounts or proprietary hardware. Optional hosted services, hardware and external models may cost extra.
+The temporary demo is local and disposable. Existing Apple inventory utilities remain separate. The npm package version belongs to the legacy demo. See [roadmap](docs/roadmap.md), [acceptance](docs/ACCEPTANCE.md), [architecture](docs/architecture.md), [discovery](docs/discovery.md), [MCP](onecontrol/integrations/README.md) and [bridge](onecontrol/firmware/README.md).
+
+Local core, basic drivers, local API/MCP and automation are intended to stay free without device caps, mandatory cloud accounts or proprietary hardware. Never commit household data, credentials or real device identifiers.

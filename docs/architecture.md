@@ -12,3 +12,11 @@ Host sends Envelope v1 with nodeId, messageId, direction host-to-mcu and Command
 
 ## Threat model
 LAN announcements can lie. Driver manifests and model output are untrusted data. The offline mapper accepts a fixed vocabulary and emits candidate controls only. Never execute generated text. Later isolate code, restrict network and filesystem scope, verify signatures and retain last-known-good packages. Redact logs and keep credentials away from AI. Require explicit grants for real actions. A queued command or stale state cannot establish success.
+
+## 0.1.0 candidate review
+
+The local dashboard and stdio clients call the same loopback Core. Identities are derived from random bearer tokens, not tool arguments. Active grants bind identity, device, action and capability. Expiry and revocation are evaluated before cached replies. The prototype serializes simulated writes. A bearer credential or local filesystem compromise remains a risk. There is no production secret manager, browser auto-lock, full request rate limiting, tamper-evident event store or general driver sandbox. Keep the machine and listener private. The firmware harness is separate and not a general agent tool.
+
+Only fixed simulator code and the explicit paired-USB helper run. Driver trials use allowlisted data fields. No network-fetched code runs. Model responses can suggest a curated document and cannot authorize actions. Do not equate cached inventory with a fresh observation. A real timeout requires reconciliation.
+
+Direct package metadata reviewed locally includes FastAPI, Pydantic and MCP (MIT), Uvicorn (BSD-3-Clause), HTTPX and pySerial (BSD), Ajv (MIT) and zeroconf (LGPL-2.1-or-later). Install dependencies separately from the linked manifests. Review transitive packages, optional pymobiledevice3, firmware and redistribution terms before shipping. This is not a full dependency or security audit.
