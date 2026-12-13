@@ -1,6 +1,8 @@
 # HDM / OneControl · 双入口隔离候选
 
 
+**家庭设备档案**　完成基础安装后，把 onecontrol/deployment/lab_example.json 复制到 %LOCALAPPDATA%\HDM-Lab\household-lab.json（如已有档案不要覆盖）。样例数据为合成数据，可在本机替换。运行 HouseholdLab.cmd，输入本机临时代码。该独立入口只读本地记录，使用带时区的时间戳，不查询厂商、不控制设备。关闭窗口结束服务。
+
 **局域网只读发现**　运行 LanDemo.cmd，按编号选择已授权的本机网卡，等待约 12 秒后打开「接入」。普通 Demo.cmd 仍只加载模拟家庭。局域网模式使用临时数据库，每次启动重新观察，关闭后不保留。只查询 mDNS、指定 WeMo 和 UPnP 摄像头类型的 SSDP，以及 ONVIF 视频发送端公告。不会打开公告中的链接、视频流或尝试控制。公告数量不等于设备数量。仅云端、网关下挂、禁用发现、隔离网络或只支持其他协议的设备可能不可见。
 **[当前安装、手机与 AI 演示、验证边界](docs/dual-candidate.md)** · [360 像素触控截图](docs/mobile-dual.png) · STATUS.md 保留原 RC 证据。
 

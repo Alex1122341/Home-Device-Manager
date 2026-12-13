@@ -1,0 +1,5 @@
+{
+  "climate":{"source":"app","at":"2025-01-02T08:00+00:00","model":"Example","firmware":"Example","degrees":20,"humidity":40},
+  "feeder":{"source":"app","at":"2025-01-02T08:00+00:00","label":"Example","records":[{"at":"2025-01-02T06:00+00:00","portions":1}]},
+  "assets":[{"kind":"KP125M A","source":"app","at":"2025-01-02T08:00+00:00","watts":0}]
+}

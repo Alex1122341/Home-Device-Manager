@@ -19,6 +19,7 @@ jobs:
       - run: sh onecontrol/deployment/verify.sh
       - run: mpy-cross onecontrol/firmware/wire.py && mpy-cross onecontrol/firmware/main.py
       - run: HDM_CHROME=$(which google-chrome) python -m onecontrol.deployment.browser
+      - run: HDM_CHROME=$(which google-chrome) python -m unittest onecontrol.deployment.test_household -v
       - run: python -m unittest onecontrol.deployment.test_dual -v
       - run: python -m onecontrol.deployment.private_lab
       - run: HDM_CHROME=$(which google-chrome) python -m onecontrol.deployment.dual
