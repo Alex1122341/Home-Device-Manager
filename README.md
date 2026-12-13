@@ -1,5 +1,6 @@
 # HDM / OneControl · 双入口隔离候选
 
+**[台灯 Matter 实验](docs/matter-lamp.md)** · MatterLamp.cmd · 仅本机单台设备。
 
 **家庭设备档案**　完成基础安装后，把 onecontrol/deployment/lab_example.json 复制到 %LOCALAPPDATA%\HDM-Lab\household-lab.json（如已有档案不要覆盖）。样例数据为合成数据，可在本机替换。运行 HouseholdLab.cmd，输入本机临时代码。该独立入口只读本地记录，使用带时区的时间戳，不查询厂商、不控制设备。关闭窗口结束服务。
 

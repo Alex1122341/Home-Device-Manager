@@ -12,6 +12,7 @@ jobs:
           node-version: '24.24.0'
       - run: npm ci --ignore-scripts
       - run: node --check onecontrol/web/home.js
+      - run: npm ci --ignore-scripts --prefix onecontrol/matter && node --test onecontrol/matter/lamp.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
